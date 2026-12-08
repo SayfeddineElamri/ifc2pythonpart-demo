@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1d2bd8">
+<title>Révisions physique-chimie STI2D</title>
+<meta name="claude:search" content="Planning de révisions de physique-chimie pour un élève de Terminale STI2D, pensé pour le téléphone. Chaque jour jusqu'au bac blanc liste quoi travailler, avec une case à cocher, un compte à rebours et une barre de progression. Fiches de cours, exercices avec corrigés à déplier, formulaire et sujet de bac blanc sont intégrés, comme un cahier de textes ou un agenda scolaire numérique.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study, encouraging, clear
+   IDEA a schoolbook copy page (copie Seyès): blue ink, red margin line, days written in the margin
+   PICTURE the countdown + progress strip at the top, then the schedule with large hanging dates
+   COLOUR white paper, ultramarine ink #1d2bd8, red margin #e0115f, each chapter its own colour
+   TYPE Lexend 800 titles + Lexend text
+   LAYOUT one column phone-first (max 760px), bottom tab bar like an app; same column on laptop */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0f1c);--paper:light-dark(#f5f6ff,#151831);--ink:light-dark(#141733,#e9ebff);--mute:light-dark(#5b5f80,#a4a8cc);--blue:light-dark(#1d2bd8,#8d96ff);--red:light-dark(#e0115f,#ff5c93);--line:light-dark(#dfe2f5,#272b4d);--ok:light-dark(#0f8a4b,#4ade80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 Lexend,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+a{color:var(--blue)}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px)) 0 max(16px,env(safe-area-inset-right,0px))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--blue);color:#fff;padding-top:max(18px,env(safe-area-inset-top,0px))}
+:root[data-theme=dark] .top{background:#141a7a}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .top{background:#141a7a}}
+.top h1{font-size:clamp(30px,8vw,44px);line-height:1.05;letter-spacing:-.02em;margin:6px 0 4px;font-weight:800;text-wrap:balance}
+.top p{margin:0;opacity:.9;font-size:15px}
+.counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0 0}
+.count{background:rgba(255,255,255,.12);border-radius:16px;padding:12px 14px}
+.count b{display:block;font-size:clamp(30px,9vw,42px);line-height:1;font-weight:800}
+.count span{font-size:14px;opacity:.95}
+.count.red{background:#e0115f}
+.prog{display:flex;align-items:center;gap:12px;padding:16px 0 18px}
+.bar{flex:1;height:14px;border-radius:9px;background:rgba(255,255,255,.22);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#fff;border-radius:9px;transition:width .5s}
+.prog strong{font-size:15px;white-space:nowrap}
+</style>
+<header class="top" id="top">
+ <div class="wrap">
+  <p>Physique-chimie · Terminale STI2D</p>
+  <h1>Mon plan jusqu'au bac blanc</h1>
+  <div class="counts">
+   <div class="count"><b id="cC">mar. 8</b><span>Contrôle chap 4 + 5 · mar. 8 déc.</span></div>
+   <div class="count red"><b id="cB">jeu. 17</b><span>Bac blanc · jeu. 17 déc.</span></div>
+  </div>
+  <div class="prog"><div class="bar"><i id="bar"></i></div><strong id="pct">13 séances</strong></div>
+ </div>
+</header>
+
+<style>
+.view{display:none}.view:target{display:block}#planning{display:block}main:has(.view:target) #planning{display:none}body:has(.view:target) .top{display:none}
+.sched{padding:18px 0 8px;background:linear-gradient(90deg,transparent 64px,var(--red) 64px,var(--red) 66px,transparent 66px)}
+.day{display:grid;grid-template-columns:56px minmax(0,1fr);gap:18px;margin-bottom:14px}
+.dd{text-align:center;padding-top:6px}
+.dd b{display:block;font-size:30px;line-height:1;font-weight:800;color:var(--blue)}
+.dd span{font-size:13px;color:var(--mute);text-transform:lowercase}
+.day.today .dd b{color:var(--red)}
+.day.today .dd span{color:var(--red);font-weight:600}
+.cards{display:grid;gap:10px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px 14px 12px}
+.card.x{border:2px solid var(--red)}
+.card.done{opacity:.6}
+.card.done h3{text-decoration:line-through}
+.row{display:flex;gap:12px;align-items:flex-start}
+.row{cursor:pointer}.ck{flex:none;width:28px;height:28px;margin:2px 0 0;accent-color:var(--ok);cursor:pointer}
+.card:has(.ck:checked){opacity:.6}.card:has(.ck:checked) .t{text-decoration:line-through}
+.t{display:block;font-weight:600;font-size:17px;line-height:1.3}.meta{display:block}
+.card h3{margin:0 0 2px;font-size:17px;line-height:1.3}
+.meta{font-size:13px;color:var(--mute);margin:0 0 6px}
+.meta .tag{color:#fff;background:var(--blue);border-radius:6px;padding:1px 7px;margin-right:6px;font-weight:600;white-space:nowrap}
+.meta .tag.c{background:#b45309}.meta .tag.x{background:var(--red)}
+.card p.todo{margin:0 0 10px;font-size:15px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.btn{display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border-radius:12px;background:var(--blue);color:#fff;text-decoration:none;font-weight:600;font-size:15px}
+.btn.ghost{background:transparent;color:var(--blue);border:1.5px solid var(--blue)}
+.btn.ext{background:transparent;color:var(--mute);border:1.5px dashed var(--line);font-weight:400}
+.note{font-size:14px;color:var(--mute);margin:6px 0 24px}
+</style>
+<main class="wrap">
+<section id="planning">
+ <div class="sched"><div class="day" data-d="2026-12-07"><div class="dd"><b>7</b><span>lun.</span></div><div class="cards"><article class="card" id="c-s1">
+<label class="row"><input type="checkbox" class="ck" data-id="s1" aria-label="Séance faite"><span><span class="meta"><span class="tag c">Contrôle</span>1 h 30</span><span class="t">Chap 4 · Oxydoréduction et piles</span></span></label>
+<p class="todo">Lis la fiche, fais les 4 exercices sans regarder, puis corrige-toi en rouge.</p><div class="acts"><a class="btn" href="#fiche-4">Fiche</a><a class="btn ghost" href="#exos-4">Exercices</a><a class="btn ext" href="https://cours-de-sciences.fr/enseignement/terminale_technologique/physique_chimie/oxydoreduction_piles_accumulateurs/oxydo_reduction_piles_accumulateurs_exercices.pdf" target="_blank" rel="noopener">Exercices piles en plus ↗</a></div></article><article class="card" id="c-s2">
+<label class="row"><input type="checkbox" class="ck" data-id="s2" aria-label="Séance faite"><span><span class="meta"><span class="tag c">Contrôle</span>45 min</span><span class="t">Chap 5 · Grandeurs périodiques</span></span></label>
+<p class="todo">Lis la fiche, fais les exercices puis refais le TD du prof sur l&#x27;oscillogramme.</p><div class="acts"><a class="btn" href="#fiche-5">Fiche</a><a class="btn ghost" href="#exos-5">Exercices</a><a class="btn ext" href="https://chamilo.univ-grenoble-alpes.fr/courses/UGA002010/document/Vmoy-et-Veff.pdf" target="_blank" rel="noopener">Cours valeur moyenne et efficace ↗</a></div></article></div></div><div class="day" data-d="2026-12-08"><div class="dd"><b>8</b><span>mar.</span></div><div class="cards"><article class="card" id="c-s3">
+<label class="row"><input type="checkbox" class="ck" data-id="s3" aria-label="Séance faite"><span><span class="meta"><span class="tag c">Contrôle</span>15 min</span><span class="t">Flash avant le contrôle</span></span></label>
+<p class="todo">Relis le formulaire (chap 4 et 5). Le soir, note les questions que tu as ratées.</p><div class="acts"><a class="btn" href="#formulaire">Formulaire</a></div></article></div></div><div class="day" data-d="2026-12-09"><div class="dd"><b>9</b><span>mer.</span></div><div class="cards"><article class="card" id="c-s4">
+<label class="row"><input type="checkbox" class="ck" data-id="s4" aria-label="Séance faite"><span><span class="meta"><span class="tag b">Bac blanc</span>1 h 15</span><span class="t">Chap 1 · Énergie, puissance, rendement</span></span></label>
+<p class="todo">Fiche (attention aux unités !), 3 exercices, puis refais l&#x27;exercice turbine-alternateur du prof.</p><div class="acts"><a class="btn" href="#fiche-1">Fiche</a><a class="btn ghost" href="#exos-1">Exercices</a><a class="btn ext" href="https://www.nomadeducation.fr/revisions/terminale-sti2d-tout-le-programme-lbfdc265/puissance-et-energie-cya62e96" target="_blank" rel="noopener">Mini-cours puissance et énergie ↗</a></div></article></div></div><div class="day" data-d="2026-12-10"><div class="dd"><b>10</b><span>jeu.</span></div><div class="cards"><article class="card" id="c-s5">
+<label class="row"><input type="checkbox" class="ck" data-id="s5" aria-label="Séance faite"><span><span class="meta"><span class="tag b">Bac blanc</span>1 h 15</span><span class="t">Chap 2 · Combustions</span></span></label>
+<p class="todo">Fiche, 3 exercices. Bonus : le sujet de bac du poêle à granulés.</p><div class="acts"><a class="btn" href="#fiche-2">Fiche</a><a class="btn ghost" href="#exos-2">Exercices</a><a class="btn ext" href="https://education.gouv.fr/media/154691/download" target="_blank" rel="noopener">Sujet de bac : poêle à granulés ↗</a></div></article></div></div><div class="day" data-d="2026-12-11"><div class="dd"><b>11</b><span>ven.</span></div><div class="cards"><article class="card" id="c-s6">
+<label class="row"><input type="checkbox" class="ck" data-id="s6" aria-label="Séance faite"><span><span class="meta"><span class="tag b">Bac blanc</span>1 h 15</span><span class="t">Chap 3 · Énergie thermique</span></span></label>
+<p class="todo">Fiche, 4 exercices (le chauffe-eau tombe souvent au bac). Refais le TS3 du prof.</p><div class="acts"><a class="btn" href="#fiche-3">Fiche</a><a class="btn ghost" href="#exos-3">Exercices</a><a class="btn ext" href="https://www.vecteurbac.fr/wp-content/uploads/2023/04/Correction-Exercice-1-Securite-dun-four-a-pyrolyse.pdf" target="_blank" rel="noopener">Corrigé de bac : four à pyrolyse ↗</a></div></article></div></div><div class="day" data-d="2026-12-12"><div class="dd"><b>12</b><span>sam.</span></div><div class="cards"><article class="card" id="c-s7">
+<label class="row"><input type="checkbox" class="ck" data-id="s7" aria-label="Séance faite"><span><span class="meta"><span class="tag b">Bac blanc</span>1 h</span><span class="t">Chap 4 et 5 · Reprise du contrôle</span></span></label>
+<p class="todo">Refais les questions ratées au contrôle et les exercices en plus sur les piles.</p><div class="acts"><a class="btn" href="#exos-4">Exos chap 4</a><a class="btn ghost" href="#exos-5">Exos chap 5</a><a class="btn ext" href="https://cours-de-sciences.fr/enseignement/terminale_technologique/physique_chimie/oxydoreduction_piles_accumulateurs/oxydo_reduction_piles_accumulateurs_exercices.pdf" target="_blank" rel="noopener">Exercices piles en plus ↗</a></div></article><article class="card" id="c-s8">
+<label class="row"><input type="checkbox" class="ck" data-id="s8" aria-label="Séance faite"><span><span class="meta"><span class="tag b">Bac blanc</span>1 h</span><span class="t">Chap 6 · Ondes sonores</span></span></label>
+<p class="todo">Lis la fiche, puis fais le DM 6 (piano) et le TD 6 du prof avant d&#x27;attaquer les exercices.</p><div class="acts"><a class="btn" href="#fiche-6">Fiche</a><a class="btn ghost" href="#exos-6">Exercices</a></div></article></div></div><div class="day" data-d="2026-12-13"><div class="dd"><b>13</b><span>dim.</span></div><div class="cards"><article class="card x" id="c-s9">
+<label class="row"><input type="checkbox" class="ck" data-id="s9" aria-label="Séance faite"><span><span class="meta"><span class="tag x">Épreuve</span>2 h</span><span class="t">Bac blanc d&#x27;entraînement</span></span></label>
+<p class="todo">En vrai : 2 h, sans cours, calculatrice. Ne regarde le corrigé qu&#x27;à la fin.</p><div class="acts"><a class="btn" href="#bac-blanc">Sujet</a></div></article></div></div><div class="day" data-d="2026-12-14"><div class="dd"><b>14</b><span>lun.</span></div><div class="cards"><article class="card" id="c-s10">
+<label class="row"><input type="checkbox" class="ck" data-id="s10" aria-label="Séance faite"><span><span class="meta"><span class="tag b">Bac blanc</span>1 h 15</span><span class="t">Correction et points faibles</span></span></label>
+<p class="todo">Corrige-toi, note-toi sur 20, refais chaque question ratée et revois la fiche du chapitre le plus faible.</p><div class="acts"><a class="btn" href="#bac-blanc">Corrigé</a><a class="btn ext" href="https://eduscol.education.fr/media/4000/download" target="_blank" rel="noopener">Sujet zéro du bac STI2D ↗</a></div></article></div></div><div class="day" data-d="2026-12-15"><div class="dd"><b>15</b><span>mar.</span></div><div class="cards"><article class="card" id="c-s11">
+<label class="row"><input type="checkbox" class="ck" data-id="s11" aria-label="Séance faite"><span><span class="meta"><span class="tag b">Bac blanc</span>1 h 30</span><span class="t">Chap 7 · Transferts thermiques</span></span></label>
+<p class="todo">Fiche chap 7 (Rth, flux, Stefan, Wien), puis les 4 exercices. Finis aussi les exos du chap 6 (décibels).</p><div class="acts"><a class="btn" href="#fiche-7">Fiche chap 7</a><a class="btn ghost" href="#exos-7">Exos chap 7</a><a class="btn ghost" href="#exos-6">Exos chap 6</a></div></article></div></div><div class="day" data-d="2026-12-16"><div class="dd"><b>16</b><span>mer.</span></div><div class="cards"><article class="card" id="c-s12">
+<label class="row"><input type="checkbox" class="ck" data-id="s12" aria-label="Séance faite"><span><span class="meta"><span class="tag b">Bac blanc</span>1 h</span><span class="t">Révision finale</span></span></label>
+<p class="todo">Formulaire complet, les 7 fiches (5 min chacune), tes erreurs notées. Couche-toi tôt.</p><div class="acts"><a class="btn" href="#formulaire">Formulaire</a><a class="btn ext" href="https://www.digischool.fr/lycee/annales/terminale-sti2d/physique-chimie-de-la-specialite-pc-maths" target="_blank" rel="noopener">Annales STI2D corrigées ↗</a></div></article></div></div><div class="day" data-d="2026-12-17"><div class="dd"><b>17</b><span>jeu.</span></div><div class="cards"><article class="card x" id="c-s13">
+<label class="row"><input type="checkbox" class="ck" data-id="s13" aria-label="Séance faite"><span><span class="meta"><span class="tag x">Épreuve</span>10 min</span><span class="t">Jour J · Bac blanc physique-chimie</span></span></label>
+<p class="todo">Le matin : formulaire seulement. Pendant l&#x27;épreuve : formule, calcul, unité, phrase.</p><div class="acts"><a class="btn" href="#formulaire">Formulaire</a></div></article></div></div></div>
+ <p class="note">Coche une séance quand tu l'as finie : ta progression est gardée sur ce téléphone. Astuce iPhone : dans Safari, touche Partager puis « Sur l'écran d'accueil » pour l'avoir comme une appli.</p>
+</section>
+
+<style>
+.lessons{display:grid;gap:10px;padding:18px 0}
+.lesson{display:flex;gap:14px;align-items:center;text-decoration:none;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:14px;padding:14px;min-height:64px}
+.lesson .num{flex:none;width:40px;height:40px;border-radius:12px;background:var(--c);color:#fff;font-weight:800;font-size:20px;display:grid;place-items:center}
+.lesson small{display:block;color:var(--mute);font-size:13px}
+.lesson.soon{opacity:.65}
+.h{font-size:28px;line-height:1.1;margin:22px 0 4px;font-weight:800;letter-spacing:-.02em}
+</style>
+<section class="view" id="fiches">
+ <h2 class="h">Mes chapitres</h2>
+ <div class="lessons"><a class="lesson" href="#fiche-1" style="--c:#2563EB"><span class="num">1</span><span><b>Énergie, puissance, rendement</b><small>Fiche · exercices · corrigé</small></span></a><a class="lesson" href="#fiche-2" style="--c:#EA580C"><span class="num">2</span><span><b>Combustions</b><small>Fiche · exercices · corrigé</small></span></a><a class="lesson" href="#fiche-3" style="--c:#DC2626"><span class="num">3</span><span><b>Énergie thermique</b><small>Fiche · exercices · corrigé</small></span></a><a class="lesson" href="#fiche-4" style="--c:#059669"><span class="num">4</span><span><b>Oxydoréduction et piles</b><small>Fiche · exercices · corrigé</small></span></a><a class="lesson" href="#fiche-5" style="--c:#7C3AED"><span class="num">5</span><span><b>Grandeurs périodiques et mesures</b><small>Fiche · exercices · corrigé</small></span></a><a class="lesson" href="#fiche-6" style="--c:#0891B2"><span class="num">6</span><span><b>Ondes sonores et ultrasonores</b><small>Fiche · exercices · corrigé</small></span></a><a class="lesson" href="#fiche-7" style="--c:#B45309"><span class="num">7</span><span><b>Transferts thermiques</b><small>Fiche · exercices · corrigé</small></span></a>
+  <a class="lesson" href="#formulaire" style="--c:#0f766e"><span class="num">Σ</span><span><b>Formulaire chap 1 à 7</b><small>Toutes les formules sur une page</small></span></a>
+ </div>
+</section>
+
+<style>
+.doc{padding:14px 0 30px}
+.doc .back{display:inline-block;padding:10px 0;font-weight:600;text-decoration:none}
+.doc .kick{margin:8px 0 0;color:var(--c);font-weight:600;font-size:14px}
+.doc h1{font-size:clamp(28px,7vw,40px);line-height:1.08;letter-spacing:-.02em;margin:2px 0 8px;text-wrap:balance}
+.doc .chip{display:inline-block;background:var(--c);color:#fff;border-radius:8px;padding:2px 10px;font-size:13px;font-weight:600;margin:0 0 6px}
+.doc h2{font-size:19px;color:var(--c);border-bottom:2px solid var(--c);padding-bottom:3px;margin:24px 0 8px}
+.doc h3{font-size:17px;color:var(--c);margin:20px 0 6px}
+.doc .f{background:var(--paper);border-left:5px solid var(--c);border-radius:10px;padding:12px 14px;font-weight:600;font-size:18px;text-align:center;margin:10px 0;overflow-x:auto}
+.doc .box{background:color-mix(in srgb,#fbbf24 14%,var(--bg));border:1px solid color-mix(in srgb,#fbbf24 55%,var(--bg));border-radius:12px;padding:10px 12px;margin:10px 0;overflow-x:auto}
+.doc .tip,.doc .hint{background:color-mix(in srgb,var(--ok) 12%,var(--bg));border-radius:12px;padding:10px 12px}
+.doc table{border-collapse:collapse;width:100%;font-size:15px}
+.doc .scroll,.doc .tw{overflow-x:auto}
+.doc th{background:var(--c);color:#fff;text-align:left;padding:7px 8px;font-size:14px}
+.doc td{border:1px solid var(--line);padding:7px 8px;vertical-align:top}
+.doc ol,.doc ul{padding-left:22px}
+.doc li{margin-bottom:6px}
+.doc ul.check{list-style:none;padding-left:0}
+.doc ul.check li::before{content:"☐ ";color:var(--c);font-weight:800}
+.corr{margin:22px 0;border:2px solid var(--ok);border-radius:14px;padding:0 14px}
+.corr summary{cursor:pointer;font-weight:800;color:var(--ok);padding:14px 0;min-height:44px;font-size:17px}
+.corr[open]{background:color-mix(in srgb,var(--ok) 6%,var(--bg))}
+.exts{display:grid;gap:8px}
+.exts .ext{display:block;padding:12px 14px;border:1.5px dashed var(--line);border-radius:12px;text-decoration:none;font-weight:600}
+.next{margin-top:24px}
+@media(max-width:600px){.doc table{font-size:14px}.doc th,.doc td{padding:6px 5px}}
+</style>
+<section class="view doc" id="fiche-1" style="--c:#2563EB">
+<a class="back" href="#planning">← Planning</a><p class="kick">Fiche de cours · chapitre 1</p><h1>Énergie, puissance et rendement</h1>
+<h2>1. L'énergie et ses unités</h2>
+<p>L'énergie <b>E</b> se conserve : elle ne se crée pas, elle se <b>transforme</b> (chimique, électrique, mécanique, thermique, rayonnante…).</p>
+<div class="tw"><table class="t">
+<tr><th>Unité</th><th>Symbole</th><th>Conversion en joules</th></tr>
+<tr><td>joule (unité SI)</td><td>J</td><td>1 J</td></tr>
+<tr><td>wattheure</td><td>Wh</td><td>1 Wh = 3 600 J</td></tr>
+<tr><td>kilowattheure</td><td>kWh</td><td>1 kWh = 3,6 × 10<sup>6</sup> J</td></tr>
+<tr><td>calorie</td><td>cal</td><td>1 cal ≈ 4,18 J</td></tr>
+<tr><td>tonne équivalent pétrole</td><td>tep</td><td>1 tep ≈ 42 GJ = 4,2 × 10<sup>10</sup> J</td></tr>
+<tr><td>électronvolt</td><td>eV</td><td>1 eV = 1,6 × 10<sup>−19</sup> J</td></tr>
+</table></div>
+
+<h2>2. Puissance</h2>
+<p>La puissance mesure la <b>vitesse</b> à laquelle l'énergie est transférée :</p>
+<div class="f">P = E / Δt &nbsp;&nbsp;⇔&nbsp;&nbsp; E = P × Δt</div>
+<p>P en watts (W), E en joules (J), Δt en secondes (s). <i>Astuce :</i> si P est en W et Δt en heures, E sort directement en Wh.</p>
+<p><b>Puissance électrique :</b> P = U × I (U en V, I en A). <b>Effet Joule</b> dans une résistance : P<sub>J</sub> = R × I².</p>
+
+<h2>3. Chaîne énergétique</h2>
+<p>On représente un système par des <b>réservoirs</b> (ovales) et des <b>convertisseurs</b> (rectangles) reliés par des flèches nommées (énergie électrique, mécanique, thermique…). Chaque convertisseur a des <b>pertes</b> (souvent thermiques).</p>
+<div class="box">Exemple — centrale hydraulique : eau (énergie potentielle) → <b>turbine</b> → énergie mécanique → <b>alternateur</b> → énergie électrique → réseau. Pertes thermiques à chaque étape.</div>
+
+<h2>4. Rendement</h2>
+<div class="f">η = P<sub>utile</sub> / P<sub>absorbée</sub> = E<sub>utile</sub> / E<sub>absorbée</sub></div>
+<ul>
+<li>η n'a <b>pas d'unité</b>, toujours <b>0 ≤ η &lt; 1</b> (ou en %).</li>
+<li>Pertes : P<sub>pertes</sub> = P<sub>absorbée</sub> − P<sub>utile</sub>.</li>
+<li>Rendement global d'une chaîne : <b>η<sub>global</sub> = η<sub>1</sub> × η<sub>2</sub> × η<sub>3</sub> …</b></li>
+</ul>
+
+<h2>À savoir refaire</h2>
+<ul class="check">
+<li>Convertir J ↔ Wh ↔ kWh sans erreur.</li>
+<li>Calculer E, P ou Δt avec E = P × Δt.</li>
+<li>Compléter une chaîne énergétique et placer les pertes.</li>
+<li>Calculer un rendement, des pertes, un rendement global.</li>
+</ul>
+
+<div class="next"><a class="btn" href="#exos-1">Passer aux exercices →</a></div></section>
+<section class="view doc" id="exos-1" style="--c:#2563EB">
+<a class="back" href="#planning">← Planning</a><p class="kick">Exercices · chapitre 1</p><h1>Énergie, puissance et rendement</h1>
+<p class="hint">Fais tout au brouillon <b>avant</b> d'ouvrir le corrigé.</p>
+<h3>Exercice 1 — Bouilloire (conversions)</h3>
+<p>Une bouilloire de puissance 2 000 W fonctionne pendant 3 minutes.</p>
+<ol><li>Calculer l'énergie consommée en joules.</li><li>Convertir cette énergie en kWh.</li><li>Le kWh coûte 0,25 €. Combien coûte ce chauffage ?</li></ol>
+
+<h3>Exercice 2 — Moteur électrique</h3>
+<p>Un moteur alimenté sous U = 230 V est traversé par I = 5,0 A. Il fournit une puissance mécanique de 920 W.</p>
+<ol><li>Calculer la puissance absorbée.</li><li>Calculer le rendement.</li><li>Calculer la puissance perdue. Sous quelle forme est-elle perdue ?</li><li>Quelle énergie est perdue en 2 h de fonctionnement (en Wh) ?</li></ol>
+
+<h3>Exercice 3 — Groupe turbine-alternateur (type contrôle)</h3>
+<p>Une chute d'eau fournit au groupe une puissance P<sub>a</sub> = 175 MW. La turbine a un rendement de 90 %. L'alternateur fournit au réseau une puissance électrique P<sub>e</sub> = 152 MW.</p>
+<ol><li>Dessiner la chaîne énergétique du groupe.</li><li>Calculer la puissance mécanique fournie par la turbine.</li><li>Calculer le rendement de l'alternateur.</li><li>Calculer le rendement global du groupe.</li><li>Calculer l'énergie électrique fournie au réseau en une journée (en MWh).</li></ol>
+
+<details class="corr"><summary>Voir le corrigé</summary>
+<h3>Corrigé exercice 1</h3>
+<ol><li>Δt = 3 × 60 = 180 s ; E = P × Δt = 2 000 × 180 = <b>360 000 J = 3,6 × 10<sup>5</sup> J</b>.</li>
+<li>E = 3,6 × 10<sup>5</sup> / 3,6 × 10<sup>6</sup> = <b>0,10 kWh</b> (ou 2 000 W × 0,05 h = 100 Wh).</li>
+<li>Coût = 0,10 × 0,25 = <b>0,025 € (2,5 centimes)</b>.</li></ol>
+
+<h3>Corrigé exercice 2</h3>
+<ol><li>P<sub>a</sub> = U × I = 230 × 5,0 = <b>1 150 W</b>.</li>
+<li>η = P<sub>u</sub> / P<sub>a</sub> = 920 / 1 150 = <b>0,80 soit 80 %</b>.</li>
+<li>P<sub>pertes</sub> = 1 150 − 920 = <b>230 W</b>, perdue sous forme <b>thermique</b> (effet Joule, frottements).</li>
+<li>E<sub>pertes</sub> = 230 W × 2 h = <b>460 Wh</b>.</li></ol>
+
+<h3>Corrigé exercice 3</h3>
+<ol><li>Chute d'eau →(énergie mécanique/hydraulique)→ <b>Turbine</b> →(énergie mécanique)→ <b>Alternateur</b> →(énergie électrique)→ Réseau ; pertes thermiques en sortie de la turbine et de l'alternateur.</li>
+<li>P<sub>méca</sub> = η<sub>t</sub> × P<sub>a</sub> = 0,90 × 175 = <b>157,5 MW</b>.</li>
+<li>η<sub>alt</sub> = 152 / 157,5 = <b>0,965 soit 96,5 %</b>.</li>
+<li>η<sub>global</sub> = 152 / 175 = <b>0,869 soit 86,9 %</b> (vérif : 0,90 × 0,965 ≈ 0,869 ✔).</li>
+<li>E = 152 MW × 24 h = <b>3 648 MWh</b>.</li></ol>
+</details>
+<h2>Pour aller plus loin</h2><div class="exts"><a class="btn ext" href="https://www.nomadeducation.fr/revisions/terminale-sti2d-tout-le-programme-lbfdc265/puissance-et-energie-cya62e96" target="_blank" rel="noopener">Mini-cours puissance et énergie ↗</a></div>
+<div class="next"><a class="btn ghost" href="#fiche-1">← Revoir la fiche</a></div></section>
+<section class="view doc" id="fiche-2" style="--c:#EA580C">
+<a class="back" href="#planning">← Planning</a><p class="kick">Fiche de cours · chapitre 2</p><h1>Réactions de combustion</h1>
+<h2>1. Les trois conditions d'une combustion (triangle du feu)</h2>
+<ul><li>un <b>combustible</b> (essence, gazole, gaz naturel, bois, éthanol…) ;</li>
+<li>un <b>comburant</b> : le plus souvent le <b>dioxygène O<sub>2</sub></b> de l'air ;</li>
+<li>une <b>énergie d'activation</b> (étincelle de la bougie, flamme, compression).</li></ul>
+<p>Une combustion convertit l'<b>énergie chimique</b> en <b>énergie thermique</b> (puis mécanique dans un moteur).</p>
+
+<h2>2. Combustion complète d'un hydrocarbure</h2>
+<div class="f">C<sub>x</sub>H<sub>y</sub> + O<sub>2</sub> → CO<sub>2</sub> + H<sub>2</sub>O</div>
+<p><b>Méthode pour équilibrer :</b> ① on équilibre C avec CO<sub>2</sub> ; ② on équilibre H avec H<sub>2</sub>O ; ③ on équilibre O avec O<sub>2</sub> en dernier (fraction possible, puis on multiplie tout par 2).</p>
+<div class="box">Octane : C<sub>8</sub>H<sub>18</sub> + 12,5 O<sub>2</sub> → 8 CO<sub>2</sub> + 9 H<sub>2</sub>O &nbsp;⇔&nbsp; 2 C<sub>8</sub>H<sub>18</sub> + 25 O<sub>2</sub> → 16 CO<sub>2</sub> + 18 H<sub>2</sub>O<br>
+Méthane : CH<sub>4</sub> + 2 O<sub>2</sub> → CO<sub>2</sub> + 2 H<sub>2</sub>O</div>
+
+<h2>3. Combustion incomplète</h2>
+<p>Si le dioxygène est <b>insuffisant</b>, il se forme aussi du <b>monoxyde de carbone CO</b> (gaz incolore, inodore, <b>très toxique</b>) et du <b>carbone C</b> (suies). Le CO<sub>2</sub> n'est pas toxique à faible dose mais c'est un <b>gaz à effet de serre</b>.</p>
+
+<h2>4. Les outils de calcul</h2>
+<div class="tw"><table class="t">
+<tr><th>Grandeur</th><th>Formule</th><th>Unités</th></tr>
+<tr><td>Quantité de matière</td><td>n = m / M</td><td>mol, g, g·mol<sup>−1</sup></td></tr>
+<tr><td>Masse molaire moléculaire</td><td>M(C<sub>x</sub>H<sub>y</sub>) = x·M(C) + y·M(H)</td><td>M(C)=12 ; M(H)=1 ; M(O)=16</td></tr>
+<tr><td>Masse volumique</td><td>ρ = m / V &nbsp;⇒&nbsp; m = ρ × V</td><td>kg·L<sup>−1</sup> ou g·L<sup>−1</sup></td></tr>
+<tr><td>Énergie libérée</td><td>Q = m × PC &nbsp;ou&nbsp; Q = n × |Δ<sub>comb</sub>H|</td><td>PC en J·kg<sup>−1</sup></td></tr>
+</table></div>
+<p><b>Proportions :</b> les coefficients de l'équation donnent les rapports entre quantités de matière. Ex : pour l'octane, <b>n(CO<sub>2</sub>) = 8 × n(C<sub>8</sub>H<sub>18</sub>)</b>.</p>
+
+<h2>5. Sécurité : pictogrammes</h2>
+<p>Inflammable (flamme), comburant (flamme sur cercle), toxique (tête de mort), gaz sous pression (bouteille), danger pour la santé, danger pour l'environnement.</p>
+
+<h2>À savoir refaire</h2>
+<ul class="check"><li>Équilibrer une combustion complète.</li><li>Enchaîner V → m → n → n(CO<sub>2</sub>) → m(CO<sub>2</sub>).</li><li>Calculer l'énergie libérée avec le pouvoir calorifique.</li><li>Expliquer les dangers de la combustion incomplète.</li></ul>
+
+<div class="next"><a class="btn" href="#exos-2">Passer aux exercices →</a></div></section>
+<section class="view doc" id="exos-2" style="--c:#EA580C">
+<a class="back" href="#planning">← Planning</a><p class="kick">Exercices · chapitre 2</p><h1>Réactions de combustion</h1>
+<p class="hint">Fais tout au brouillon <b>avant</b> d'ouvrir le corrigé.</p>
+<h3>Exercice 1 — Équilibrer</h3>
+<p>Équilibrer les combustions complètes : a) du méthane CH<sub>4</sub> ; b) du propane C<sub>3</sub>H<sub>8</sub> ; c) du butane C<sub>4</sub>H<sub>10</sub>.</p>
+
+<h3>Exercice 2 — Émission de CO<sub>2</sub> d'une voiture (méthode du cours)</h3>
+<p>Une voiture consomme 6,0 L d'essence aux 100 km. On assimile l'essence à l'octane C<sub>8</sub>H<sub>18</sub>. Données : ρ = 0,72 kg·L<sup>−1</sup> ; M(C)=12 ; M(H)=1 ; M(O)=16 g·mol<sup>−1</sup>.</p>
+<ol><li>Écrire l'équation de combustion complète de l'octane.</li><li>Calculer la masse d'essence consommée pour 100 km.</li><li>Calculer la masse molaire de l'octane puis la quantité de matière consommée.</li><li>En déduire la quantité de matière puis la masse de CO<sub>2</sub> rejetée pour 100 km.</li><li>Exprimer le résultat en g de CO<sub>2</sub> par km.</li></ol>
+
+<h3>Exercice 3 — Énergie libérée</h3>
+<p>Le pouvoir calorifique de l'essence est PC = 44 MJ·kg<sup>−1</sup>. Le moteur a un rendement de 35 %.</p>
+<ol><li>Calculer l'énergie libérée par la combustion des 6,0 L de l'exercice 2.</li><li>Calculer l'énergie mécanique utile fournie par le moteur.</li><li>Pourquoi un garage doit-il être ventilé quand un moteur tourne ?</li></ol>
+
+<details class="corr"><summary>Voir le corrigé</summary>
+<h3>Corrigé exercice 1</h3>
+<p>a) CH<sub>4</sub> + 2 O<sub>2</sub> → CO<sub>2</sub> + 2 H<sub>2</sub>O<br>
+b) C<sub>3</sub>H<sub>8</sub> + 5 O<sub>2</sub> → 3 CO<sub>2</sub> + 4 H<sub>2</sub>O<br>
+c) C<sub>4</sub>H<sub>10</sub> + 6,5 O<sub>2</sub> → 4 CO<sub>2</sub> + 5 H<sub>2</sub>O, soit <b>2 C<sub>4</sub>H<sub>10</sub> + 13 O<sub>2</sub> → 8 CO<sub>2</sub> + 10 H<sub>2</sub>O</b></p>
+
+<h3>Corrigé exercice 2</h3>
+<ol><li>2 C<sub>8</sub>H<sub>18</sub> + 25 O<sub>2</sub> → 16 CO<sub>2</sub> + 18 H<sub>2</sub>O.</li>
+<li>m = ρ × V = 0,72 × 6,0 = <b>4,32 kg = 4 320 g</b>.</li>
+<li>M = 8 × 12 + 18 × 1 = <b>114 g·mol<sup>−1</sup></b> ; n = 4 320 / 114 = <b>37,9 mol</b>.</li>
+<li>n(CO<sub>2</sub>) = 8 × 37,9 = <b>303 mol</b> ; M(CO<sub>2</sub>) = 12 + 2×16 = 44 g·mol<sup>−1</sup> ; m(CO<sub>2</sub>) = 303 × 44 ≈ <b>1,33 × 10<sup>4</sup> g ≈ 13,3 kg</b>.</li>
+<li>13 340 g / 100 km ≈ <b>133 g·km<sup>−1</sup></b>.</li></ol>
+
+<h3>Corrigé exercice 3</h3>
+<ol><li>Q = m × PC = 4,32 × 44 = <b>190 MJ</b>.</li>
+<li>E<sub>méca</sub> = 0,35 × 190 ≈ <b>66,5 MJ</b> (le reste, ≈ 124 MJ, est perdu en chaleur).</li>
+<li>Dans un local fermé, le dioxygène s'épuise : la combustion devient <b>incomplète</b> et produit du <b>monoxyde de carbone CO</b>, gaz toxique et mortel, incolore et inodore.</li></ol>
+</details>
+<h2>Pour aller plus loin</h2><div class="exts"><a class="btn ext" href="https://education.gouv.fr/media/154691/download" target="_blank" rel="noopener">Sujet de bac : poêle à granulés ↗</a><a class="btn ext" href="https://www.vecteurbac.fr/wp-content/uploads/2024/09/Correction-Exercice-2-Poele-a-granules-autonome.pdf" target="_blank" rel="noopener">Corrigé : poêle à granulés ↗</a></div>
+<div class="next"><a class="btn ghost" href="#fiche-2">← Revoir la fiche</a></div></section>
+<section class="view doc" id="fiche-3" style="--c:#DC2626">
+<a class="back" href="#planning">← Planning</a><p class="kick">Fiche de cours · chapitre 3</p><h1>Énergie thermique</h1>
+<h2>1. Température et énergie interne</h2>
+<ul><li>Température absolue (kelvin) : <b>T(K) = θ(°C) + 273</b>. Le zéro absolu est 0 K = −273 °C.</li>
+<li>Les particules d'un corps sont en <b>agitation thermique</b> : c'est l'énergie cinétique microscopique. Plus la température est élevée, plus l'agitation est grande.</li>
+<li><b>Énergie interne U</b> = énergie cinétique microscopique (agitation) + énergie potentielle d'interaction (liaisons) — en joules.</li></ul>
+
+<h2>2. Transferts thermiques</h2>
+<p>Un transfert thermique Q se fait toujours spontanément du corps <b>chaud</b> vers le corps <b>froid</b>. Trois modes :</p>
+<ul><li><b>Conduction</b> : de proche en proche dans la matière, sans déplacement de matière (paroi, casserole).</li>
+<li><b>Convection</b> : avec déplacement de matière (fluide : air, eau d'un radiateur).</li>
+<li><b>Rayonnement</b> : par ondes électromagnétiques, même dans le vide (Soleil).</li></ul>
+
+<h2>3. Énergie reçue par un corps qui change de température</h2>
+<div class="f">Q = m × c × Δθ &nbsp;&nbsp;avec Δθ = θ<sub>finale</sub> − θ<sub>initiale</sub></div>
+<p>Q en J, m en kg, c = capacité thermique massique en J·kg<sup>−1</sup>·°C<sup>−1</sup> (eau : <b>c = 4 180</b>), Δθ en °C (ou K, c'est pareil pour un écart).</p>
+<p>Q &gt; 0 : le corps reçoit de l'énergie (il chauffe) ; Q &lt; 0 : il en cède.</p>
+<p><b>Changement d'état</b> (à température constante) : Q = m × L (L = chaleur latente en J·kg<sup>−1</sup>).</p>
+<p><b>Rappel eau :</b> 1 L d'eau ↔ 1 kg.</p>
+
+<h2>4. Puissance thermique et rendement</h2>
+<div class="f">P<sub>th</sub> = Q / Δt &nbsp;&nbsp;&nbsp; η = E<sub>utile</sub> / E<sub>absorbée</sub></div>
+<p><b>Flux thermique à travers une paroi :</b> Φ = (θ<sub>int</sub> − θ<sub>ext</sub>) / R<sub>th</sub> avec R<sub>th</sub> = e / (λ × S) (e en m, λ conductivité en W·m<sup>−1</sup>·K<sup>−1</sup>, S en m²). Plus R<sub>th</sub> est grand, mieux la paroi isole.</p>
+
+<div class="box"><b>Méthode type « chauffe-eau » :</b> ① Q = m·c·Δθ (énergie utile) ② E<sub>élec</sub> = Q / η ③ P = E<sub>élec</sub> / Δt ④ I = P / U.</div>
+
+<h2>À savoir refaire</h2>
+<ul class="check"><li>Convertir °C ↔ K.</li><li>Nommer le mode de transfert dans une situation.</li><li>Calculer Q = m·c·Δθ (attention aux unités : kg !).</li><li>Enchaîner énergie → puissance → intensité (chauffe-eau, bouilloire).</li></ul>
+
+<div class="next"><a class="btn" href="#exos-3">Passer aux exercices →</a></div></section>
+<section class="view doc" id="exos-3" style="--c:#DC2626">
+<a class="back" href="#planning">← Planning</a><p class="kick">Exercices · chapitre 3</p><h1>Énergie thermique</h1>
+<p class="hint">Fais tout au brouillon <b>avant</b> d'ouvrir le corrigé.</p>
+<h3>Exercice 1 — Questions rapides</h3>
+<ol><li>Convertir 25 °C et −18 °C en kelvins.</li><li>Quel mode de transfert thermique : a) le Soleil chauffe la Terre ; b) le manche d'une casserole chauffe ; c) l'air chaud monte au-dessus d'un radiateur ?</li></ol>
+
+<h3>Exercice 2 — Bouilloire</h3>
+<p>On chauffe 1,5 L d'eau de 20 °C à 100 °C avec une bouilloire de 2 200 W et de rendement 90 %. c<sub>eau</sub> = 4 180 J·kg<sup>−1</sup>·°C<sup>−1</sup>.</p>
+<ol><li>Calculer l'énergie reçue par l'eau.</li><li>Calculer la puissance utile de la bouilloire.</li><li>En déduire la durée de chauffage.</li></ol>
+
+<h3>Exercice 3 — Chauffe-eau électrique (type bac)</h3>
+<p>Un ballon d'eau chaude de 300 L doit chauffer l'eau de 14 °C à 55 °C pendant les heures creuses (de 23 h 30 à 6 h 30). Rendement 90 % ; tension du réseau 230 V.</p>
+<ol><li>Calculer l'énergie thermique à fournir à l'eau (en J puis en kWh).</li><li>En déduire l'énergie électrique consommée.</li><li>Calculer la puissance électrique de la résistance.</li><li>En déduire l'intensité du courant dans la résistance.</li></ol>
+
+<h3>Exercice 4 — Chauffe-eau solaire</h3>
+<p>Un capteur solaire de 2,0 m² reçoit 1 000 W par m². L'eau y circule avec un débit de 20 L·h<sup>−1</sup>, entre à 15 °C et sort à 40 °C.</p>
+<ol><li>Calculer l'énergie reçue par l'eau en 1 heure.</li><li>Calculer la puissance utile du capteur.</li><li>Calculer la puissance reçue du Soleil, puis le rendement du capteur.</li></ol>
+
+<details class="corr"><summary>Voir le corrigé</summary>
+<h3>Corrigé exercice 1</h3>
+<ol><li>25 + 273 = <b>298 K</b> ; −18 + 273 = <b>255 K</b>.</li>
+<li>a) <b>rayonnement</b> ; b) <b>conduction</b> ; c) <b>convection</b>.</li></ol>
+
+<h3>Corrigé exercice 2</h3>
+<ol><li>m = 1,5 kg ; Q = 1,5 × 4 180 × (100 − 20) = <b>501 600 J ≈ 5,0 × 10<sup>5</sup> J</b>.</li>
+<li>P<sub>u</sub> = 0,90 × 2 200 = <b>1 980 W</b>.</li>
+<li>Δt = Q / P<sub>u</sub> = 501 600 / 1 980 ≈ <b>253 s ≈ 4 min 13 s</b>.</li></ol>
+
+<h3>Corrigé exercice 3</h3>
+<ol><li>m = 300 kg ; Q = 300 × 4 180 × (55 − 14) = <b>5,14 × 10<sup>7</sup> J</b> ; en kWh : 5,14 × 10<sup>7</sup> / 3,6 × 10<sup>6</sup> ≈ <b>14,3 kWh</b>.</li>
+<li>E<sub>élec</sub> = Q / η = 5,14 × 10<sup>7</sup> / 0,90 ≈ <b>5,71 × 10<sup>7</sup> J</b> (≈ 15,9 kWh).</li>
+<li>Δt = 7 h = 25 200 s ; P = 5,71 × 10<sup>7</sup> / 25 200 ≈ <b>2 270 W</b>.</li>
+<li>I = P / U = 2 270 / 230 ≈ <b>9,9 A</b>.</li></ol>
+
+<h3>Corrigé exercice 4</h3>
+<ol><li>En 1 h, m = 20 kg ; Q = 20 × 4 180 × (40 − 15) = <b>2,09 × 10<sup>6</sup> J</b> (≈ 0,58 kWh).</li>
+<li>P<sub>u</sub> = 2,09 × 10<sup>6</sup> / 3 600 ≈ <b>581 W</b>.</li>
+<li>P<sub>reçue</sub> = 1 000 × 2,0 = 2 000 W ; η = 581 / 2 000 ≈ <b>0,29 soit 29 %</b>.</li></ol>
+</details>
+<h2>Pour aller plus loin</h2><div class="exts"><a class="btn ext" href="https://www.vecteurbac.fr/wp-content/uploads/2023/04/Correction-Exercice-1-Securite-dun-four-a-pyrolyse.pdf" target="_blank" rel="noopener">Corrigé de bac : four à pyrolyse ↗</a></div>
+<div class="next"><a class="btn ghost" href="#fiche-3">← Revoir la fiche</a></div></section>
+<section class="view doc" id="fiche-4" style="--c:#059669">
+<a class="back" href="#planning">← Planning</a><p class="kick">Fiche de cours · chapitre 4</p><h1>Oxydoréduction, piles et accumulateurs</h1>
+<h2>1. Vocabulaire (à connaître par cœur)</h2>
+<div class="tw"><table class="t">
+<tr><td><b>Oxydant</b></td><td>espèce capable de <b>gagner</b> un ou plusieurs électrons</td></tr>
+<tr><td><b>Réducteur</b></td><td>espèce capable de <b>céder</b> un ou plusieurs électrons</td></tr>
+<tr><td><b>Oxydation</b></td><td><b>perte</b> d'électrons (le réducteur s'oxyde)</td></tr>
+<tr><td><b>Réduction</b></td><td><b>gain</b> d'électrons (l'oxydant se réduit)</td></tr>
+</table></div>
+<p class="tip">Moyen mnémo : « <b>O</b>xydant <b>gagne</b>, <b>R</b>éducteur <b>donne</b> ».</p>
+
+<h2>2. Couple oxydant/réducteur et demi-équation</h2>
+<div class="f">Ox + n e<sup>−</sup> = Red</div>
+<p>Exemples : Cu<sup>2+</sup> + 2e<sup>−</sup> = Cu ; Fe<sup>2+</sup> + 2e<sup>−</sup> = Fe ; Ag<sup>+</sup> + e<sup>−</sup> = Ag ; Al<sup>3+</sup> + 3e<sup>−</sup> = Al ; 2H<sup>+</sup> + 2e<sup>−</sup> = H<sub>2</sub> ; I<sub>2</sub> + 2e<sup>−</sup> = 2I<sup>−</sup>.</p>
+<p><b>Équilibrer en milieu acide</b> (4 étapes) : ① l'élément principal ; ② O avec H<sub>2</sub>O ; ③ H avec H<sup>+</sup> ; ④ les charges avec e<sup>−</sup>.</p>
+<div class="box">MnO<sub>4</sub><sup>−</sup> + 8 H<sup>+</sup> + 5 e<sup>−</sup> = Mn<sup>2+</sup> + 4 H<sub>2</sub>O<br>Cr<sub>2</sub>O<sub>7</sub><sup>2−</sup> + 14 H<sup>+</sup> + 6 e<sup>−</sup> = 2 Cr<sup>3+</sup> + 7 H<sub>2</sub>O</div>
+
+<h2>3. Réaction d'oxydoréduction</h2>
+<p>C'est un <b>transfert d'électrons</b> du réducteur d'un couple vers l'oxydant d'un autre couple. On écrit les deux demi-équations (dans le bon sens), on multiplie pour avoir <b>le même nombre d'électrons</b>, on additionne : les e<sup>−</sup> disparaissent.</p>
+<div class="box">Al → Al<sup>3+</sup> + 3e<sup>−</sup> (×2) &nbsp;&nbsp; Cu<sup>2+</sup> + 2e<sup>−</sup> → Cu (×3)<br><b>2 Al + 3 Cu<sup>2+</sup> → 2 Al<sup>3+</sup> + 3 Cu</b></div>
+
+<h2>4. Pile électrochimique</h2>
+<ul><li>Deux <b>demi-piles</b> (métal plongé dans une solution de ses ions) reliées par un <b>pont salin</b> (assure la circulation des ions et ferme le circuit).</li>
+<li><b>Pôle −</b> = électrode où a lieu l'<b>oxydation</b> (anode) : le métal le plus réducteur.</li>
+<li><b>Pôle +</b> = électrode où a lieu la <b>réduction</b> (cathode).</li>
+<li>Circuit extérieur : les <b>électrons</b> vont du pôle − vers le pôle + ; le <b>courant</b> va du + vers le −.</li></ul>
+<div class="box">Pile Daniell : pôle − Zn → Zn<sup>2+</sup> + 2e<sup>−</sup> ; pôle + Cu<sup>2+</sup> + 2e<sup>−</sup> → Cu ; bilan Cu<sup>2+</sup> + Zn → Cu + Zn<sup>2+</sup>.</div>
+
+<h2>5. Caractéristiques d'une pile / d'un accumulateur</h2>
+<div class="tw"><table class="t">
+<tr><th>Grandeur</th><th>Formule</th><th>Unités</th></tr>
+<tr><td>Force électromotrice (FEM) E</td><td>tension à vide (I = 0)</td><td>V</td></tr>
+<tr><td>Capacité (quantité d'électricité)</td><td>Q = I × Δt</td><td>C (ou Ah : 1 Ah = 3 600 C)</td></tr>
+<tr><td>Lien avec la chimie</td><td>Q = n(e<sup>−</sup>) × F</td><td>F = 96 500 C·mol<sup>−1</sup></td></tr>
+<tr><td>Énergie stockée</td><td>W = Q × U</td><td>J (Q en C) ou Wh (Q en Ah)</td></tr>
+</table></div>
+<ul><li><b>Pile</b> : réaction spontanée, non rechargeable. <b>Accumulateur</b> : rechargeable ; à la charge on force la réaction inverse (électrolyse).</li>
+<li><b>Pile à combustible</b> : 2 H<sub>2</sub> + O<sub>2</sub> → 2 H<sub>2</sub>O ; ne rejette que de l'eau.</li>
+<li><b>Corrosion</b> : oxydation d'un métal (le fer rouille). <b>Protection par anode sacrificielle</b> : on relie le fer à un métal plus réducteur (zinc, aluminium) qui s'oxyde à sa place. Autre méthode : <b>courant imposé</b> (générateur).</li></ul>
+
+<h2>À savoir refaire</h2>
+<ul class="check"><li>Écrire et équilibrer une demi-équation (même en milieu acide).</li><li>Écrire l'équation bilan à partir de deux couples.</li><li>Pour une pile : pôles, réactions aux électrodes, sens des e<sup>−</sup> et du courant, rôle du pont salin.</li><li>Calculer Q, n(e<sup>−</sup>), une durée de fonctionnement, une énergie en Wh.</li></ul>
+
+<div class="next"><a class="btn" href="#exos-4">Passer aux exercices →</a></div></section>
+<section class="view doc" id="exos-4" style="--c:#059669">
+<a class="back" href="#planning">← Planning</a><p class="kick">Exercices · chapitre 4</p><h1>Oxydoréduction, piles et accumulateurs</h1>
+<p class="hint">Fais tout au brouillon <b>avant</b> d'ouvrir le corrigé.</p>
+<h3>Exercice 1 — Demi-équations et bilan</h3>
+<ol><li>Écrire les demi-équations des couples Fe<sup>2+</sup>/Fe, Ag<sup>+</sup>/Ag, H<sup>+</sup>/H<sub>2</sub> et I<sub>2</sub>/I<sup>−</sup>.</li>
+<li>On plonge de la poudre de fer dans une solution de sulfate de cuivre (Cu<sup>2+</sup>, bleue). La solution se décolore et un dépôt rouge apparaît. Écrire l'équation de la réaction. Qui est oxydé ? Qui est réduit ?</li></ol>
+
+<h3>Exercice 2 — Milieu acide</h3>
+<p>Écrire la demi-équation du couple MnO<sub>4</sub><sup>−</sup>/Mn<sup>2+</sup> en détaillant les 4 étapes.</p>
+
+<h3>Exercice 3 — Pile aluminium / fer (comme le document du prof)</h3>
+<p>Une pile est formée d'une plaque d'aluminium dans une solution de sulfate d'aluminium (Al<sup>3+</sup>) et d'une plaque de fer dans une solution de chlorure de fer II (Fe<sup>2+</sup>), reliées par un pont salin. L'aluminium est plus réducteur que le fer.</p>
+<ol><li>Faire le schéma de la pile en indiquant les pôles, le sens des électrons et du courant.</li><li>Écrire les réactions à chaque électrode.</li><li>Écrire l'équation de fonctionnement de la pile.</li><li>Quel est le rôle du pont salin ?</li></ol>
+
+<h3>Exercice 4 — Capacité et durée de fonctionnement</h3>
+<ol><li>Une pile Daniell contient 0,10 mol d'ions Cu<sup>2+</sup> (réactif limitant). Calculer la quantité d'électricité maximale qu'elle peut débiter. Elle débite I = 330 mA : calculer sa durée de fonctionnement en heures.</li>
+<li>Une batterie de smartphone porte « 4 000 mAh – 3,85 V ». Calculer sa capacité en coulombs puis l'énergie stockée en Wh et en J.</li>
+<li>Pourquoi des anodes en aluminium sont-elles fixées sur les fondations en acier des éoliennes en mer ?</li></ol>
+
+<details class="corr"><summary>Voir le corrigé</summary>
+<h3>Corrigé exercice 1</h3>
+<ol><li>Fe<sup>2+</sup> + 2e<sup>−</sup> = Fe ; Ag<sup>+</sup> + e<sup>−</sup> = Ag ; 2H<sup>+</sup> + 2e<sup>−</sup> = H<sub>2</sub> ; I<sub>2</sub> + 2e<sup>−</sup> = 2I<sup>−</sup>.</li>
+<li>Fe → Fe<sup>2+</sup> + 2e<sup>−</sup> et Cu<sup>2+</sup> + 2e<sup>−</sup> → Cu, d'où <b>Fe + Cu<sup>2+</sup> → Fe<sup>2+</sup> + Cu</b>. Le <b>fer est oxydé</b> (il perd des électrons) ; les <b>ions Cu<sup>2+</sup> sont réduits</b> (dépôt rouge de cuivre, la solution perd sa couleur bleue).</li></ol>
+
+<h3>Corrigé exercice 2</h3>
+<p>① Mn déjà équilibré : MnO<sub>4</sub><sup>−</sup> = Mn<sup>2+</sup><br>② O : MnO<sub>4</sub><sup>−</sup> = Mn<sup>2+</sup> + 4 H<sub>2</sub>O<br>③ H : MnO<sub>4</sub><sup>−</sup> + 8 H<sup>+</sup> = Mn<sup>2+</sup> + 4 H<sub>2</sub>O<br>④ charges : à gauche −1 + 8 = +7, à droite +2 ⇒ 5 e<sup>−</sup> à gauche : <b>MnO<sub>4</sub><sup>−</sup> + 8 H<sup>+</sup> + 5 e<sup>−</sup> = Mn<sup>2+</sup> + 4 H<sub>2</sub>O</b></p>
+
+<h3>Corrigé exercice 3</h3>
+<ol><li>L'aluminium (plus réducteur) est le <b>pôle −</b>, le fer est le <b>pôle +</b>. Électrons : de Al vers Fe dans les fils ; courant : de Fe vers Al.</li>
+<li>Pôle − (oxydation) : Al → Al<sup>3+</sup> + 3e<sup>−</sup> ; pôle + (réduction) : Fe<sup>2+</sup> + 2e<sup>−</sup> → Fe.</li>
+<li>×2 et ×3 : <b>2 Al + 3 Fe<sup>2+</sup> → 2 Al<sup>3+</sup> + 3 Fe</b>.</li>
+<li>Le pont salin ferme le circuit et assure la neutralité électrique des solutions grâce au déplacement des ions.</li></ol>
+
+<h3>Corrigé exercice 4</h3>
+<ol><li>Cu<sup>2+</sup> + 2e<sup>−</sup> → Cu donc n(e<sup>−</sup>) = 2 × 0,10 = 0,20 mol ; Q = 0,20 × 96 500 = <b>19 300 C</b>. Δt = Q / I = 19 300 / 0,330 ≈ 58 500 s ≈ <b>16,2 h</b>.</li>
+<li>Q = 4,000 Ah × 3 600 = <b>14 400 C</b> ; W = 4,000 Ah × 3,85 V = <b>15,4 Wh</b> = 15,4 × 3 600 ≈ <b>5,5 × 10<sup>4</sup> J</b>.</li>
+<li>C'est une <b>protection cathodique par anode sacrificielle</b> : l'aluminium, plus réducteur que le fer, s'oxyde à sa place ; l'acier ne rouille pas (on remplace les anodes quand elles sont usées).</li></ol>
+</details>
+<h2>Pour aller plus loin</h2><div class="exts"><a class="btn ext" href="https://cours-de-sciences.fr/enseignement/terminale_technologique/physique_chimie/oxydoreduction_piles_accumulateurs/oxydo_reduction_piles_accumulateurs_fiche_cours.pdf" target="_blank" rel="noopener">Fiche piles (cours-de-sciences) ↗</a><a class="btn ext" href="https://cours-de-sciences.fr/enseignement/terminale_technologique/physique_chimie/oxydoreduction_piles_accumulateurs/oxydo_reduction_piles_accumulateurs_exercices.pdf" target="_blank" rel="noopener">Exercices piles en plus ↗</a><a class="btn ext" href="https://www.nomadeducation.fr/revisions/terminale-sti2d-tout-le-programme-lbfdc265/oxydo-reduction-piles-accumulateurs-et-piles-a-cya0b774" target="_blank" rel="noopener">Mini-cours piles et accumulateurs ↗</a><a class="btn ext" href="https://www.sujetdebac.fr/annales-pdf/2022/sti2d-spe-physique-chimie-mathematiques-2022-mayotte-liban-corrige.pdf" target="_blank" rel="noopener">Bac STI2D 2022 corrigé (batterie) ↗</a></div>
+<div class="next"><a class="btn ghost" href="#fiche-4">← Revoir la fiche</a></div></section>
+<section class="view doc" id="fiche-5" style="--c:#7C3AED">
+<a class="back" href="#planning">← Planning</a><p class="kick">Fiche de cours · chapitre 5</p><h1>Grandeurs périodiques, valeurs moyenne et efficace, mesures</h1>
+<h2>1. Signal périodique</h2>
+<ul><li><b>Période T</b> (s) : durée du plus petit motif qui se répète.</li>
+<li><b>Fréquence f</b> (Hz) : nombre de motifs par seconde : <b>f = 1 / T</b>.</li>
+<li>Pulsation : ω = 2πf (rad·s<sup>−1</sup>).</li></ul>
+<div class="box"><b>Lecture d'un oscillogramme :</b><br>T = (nombre de divisions horizontales d'un motif) × (base de temps en s/div)<br>U<sub>max</sub> = (nombre de divisions verticales) × (sensibilité verticale en V/div)</div>
+
+<h2>2. Valeur moyenne ⟨u⟩</h2>
+<p>C'est la moyenne du signal sur une période = <b>aire algébrique sous la courbe sur une période, divisée par T</b> (aire au-dessus de l'axe comptée +, en dessous comptée −).</p>
+<ul><li>Signal <b>alternatif</b> (symétrique autour de 0, ex. sinusoïde du secteur) : <b>⟨u⟩ = 0</b>.</li>
+<li>Créneau entre 0 et E, de rapport cyclique α (fraction de T où u = E) : <b>⟨u⟩ = α × E</b>.</li></ul>
+
+<h2>3. Valeur efficace U</h2>
+<p>C'est la valeur de la <b>tension continue</b> qui produirait le <b>même effet thermique (effet Joule)</b> dans une résistance.</p>
+<div class="tw"><table class="t">
+<tr><th>Signal</th><th>Valeur moyenne</th><th>Valeur efficace</th></tr>
+<tr><td>Sinusoïdal alternatif d'amplitude U<sub>max</sub></td><td>0</td><td><b>U = U<sub>max</sub> / √2</b></td></tr>
+<tr><td>Créneau alternatif ±E</td><td>0</td><td>U = E</td></tr>
+<tr><td>Créneau 0 / E, rapport cyclique α</td><td>α·E</td><td>U = E·√α</td></tr>
+<tr><td>Continu E</td><td>E</td><td>E</td></tr>
+</table></div>
+<p class="tip">Secteur EDF : U = 230 V efficaces, f = 50 Hz, donc U<sub>max</sub> = 230 × √2 ≈ 325 V et T = 20 ms.</p>
+<p>Signal sinusoïdal : u(t) = U<sub>max</sub> × sin(ωt + φ).</p>
+
+<h2>4. Appareils de mesure</h2>
+<div class="tw"><table class="t">
+<tr><th>Ce qu'on veut</th><th>Appareil / position</th></tr>
+<tr><td>Valeur moyenne</td><td>Multimètre en position <b>DC</b> (⎓)</td></tr>
+<tr><td>Valeur efficace d'un signal alternatif</td><td>Multimètre <b>TRMS</b> en position <b>AC</b> (∼)</td></tr>
+<tr><td>Valeur efficace d'un signal quelconque</td><td>Multimètre TRMS en position <b>AC+DC</b></td></tr>
+<tr><td>Forme, période, amplitude</td><td>Oscilloscope (ou carte d'acquisition)</td></tr>
+</table></div>
+<p><b>Branchements :</b> voltmètre en <b>dérivation</b> ; ampèremètre en <b>série</b>.</p>
+<p><b>Puissance dans une résistance</b> en alternatif : P = U × I avec U et I <b>efficaces</b> (P = R·I²).</p>
+
+<h2>À savoir refaire</h2>
+<ul class="check"><li>Lire T, f et U<sub>max</sub> sur un oscillogramme.</li><li>Calculer une valeur moyenne avec les aires.</li><li>Calculer une valeur efficace (sinus : ÷ √2).</li><li>Choisir la bonne position DC / AC / AC+DC et le bon branchement.</li></ul>
+
+<div class="next"><a class="btn" href="#exos-5">Passer aux exercices →</a></div></section>
+<section class="view doc" id="exos-5" style="--c:#7C3AED">
+<a class="back" href="#planning">← Planning</a><p class="kick">Exercices · chapitre 5</p><h1>Grandeurs périodiques, valeurs moyenne et efficace, mesures</h1>
+<p class="hint">Fais tout au brouillon <b>avant</b> d'ouvrir le corrigé.</p>
+<h3>Exercice 1 — Lecture d'oscillogramme</h3>
+<p>Sur l'écran d'un oscilloscope, une tension sinusoïdale a un motif qui s'étend sur 4 divisions horizontales et une amplitude de 3,25 divisions verticales. Base de temps : 5 ms/div ; sensibilité : 100 V/div.</p>
+<ol><li>Déterminer la période puis la fréquence.</li><li>Déterminer l'amplitude U<sub>max</sub>.</li><li>Calculer la valeur efficace. Que reconnaissez-vous ?</li><li>Quelle est la valeur moyenne de cette tension ?</li></ol>
+
+<h3>Exercice 2 — Signaux créneaux</h3>
+<ol><li>Une tension créneau vaut +8 V pendant une demi-période et −8 V pendant l'autre demi-période. Calculer ⟨u⟩ et U.</li>
+<li>Une tension créneau vaut 8 V pendant la moitié de la période et 0 V le reste du temps. Calculer ⟨u⟩ et U.</li>
+<li>Même question si elle vaut 8 V pendant seulement 25 % de la période.</li></ol>
+
+<h3>Exercice 3 — Mesures</h3>
+<ol><li>On veut mesurer la valeur moyenne de la tension de l'exercice 2.2. Quelle position du multimètre ?</li><li>On veut la valeur efficace de la tension du secteur. Quelle position ?</li><li>Comment branche-t-on un voltmètre ? un ampèremètre ?</li></ol>
+
+<h3>Exercice 4 — Radiateur</h3>
+<p>Un radiateur (résistance R = 26,45 Ω) est branché sur le secteur 230 V – 50 Hz.</p>
+<ol><li>Calculer l'intensité efficace du courant.</li><li>Calculer la puissance du radiateur.</li><li>Calculer l'énergie consommée en 3 h (en kWh).</li></ol>
+
+<details class="corr"><summary>Voir le corrigé</summary>
+<h3>Corrigé exercice 1</h3>
+<ol><li>T = 4 × 5 ms = <b>20 ms = 0,020 s</b> ; f = 1 / 0,020 = <b>50 Hz</b>.</li>
+<li>U<sub>max</sub> = 3,25 × 100 = <b>325 V</b>.</li>
+<li>U = 325 / √2 ≈ <b>230 V</b> : c'est la tension du <b>secteur</b>.</li>
+<li>Signal alternatif sinusoïdal : <b>⟨u⟩ = 0 V</b>.</li></ol>
+
+<h3>Corrigé exercice 2</h3>
+<ol><li>Aires égales et opposées : <b>⟨u⟩ = 0 V</b> ; u² = 64 tout le temps donc <b>U = 8 V</b>.</li>
+<li>⟨u⟩ = 0,5 × 8 = <b>4 V</b> ; U = 8 × √0,5 ≈ <b>5,7 V</b>.</li>
+<li>⟨u⟩ = 0,25 × 8 = <b>2 V</b> ; U = 8 × √0,25 = <b>4 V</b>.</li></ol>
+
+<h3>Corrigé exercice 3</h3>
+<ol><li>Position <b>DC</b>.</li><li>Position <b>AC</b> (multimètre TRMS).</li><li>Voltmètre en <b>dérivation</b> ; ampèremètre en <b>série</b>.</li></ol>
+
+<h3>Corrigé exercice 4</h3>
+<ol><li>I = U / R = 230 / 26,45 ≈ <b>8,7 A</b>.</li>
+<li>P = U × I = 230 × 8,70 ≈ <b>2 000 W</b> (ou P = U²/R).</li>
+<li>E = 2,0 kW × 3 h = <b>6,0 kWh</b>.</li></ol>
+</details>
+<h2>Pour aller plus loin</h2><div class="exts"><a class="btn ext" href="https://chamilo.univ-grenoble-alpes.fr/courses/UGA002010/document/Vmoy-et-Veff.pdf" target="_blank" rel="noopener">Cours valeur moyenne et efficace ↗</a></div>
+<div class="next"><a class="btn ghost" href="#fiche-5">← Revoir la fiche</a></div></section>
+<section class="view doc" id="fiche-6" style="--c:#0891B2">
+<a class="back" href="#planning">← Planning</a><p class="kick">Fiche de cours · chapitre 6</p><h1>Ondes sonores et ultrasonores</h1>
+<h2>1. Nature d'un son</h2>
+<ul><li>Une <b>onde</b> est la propagation d'une perturbation dans un milieu : elle transporte de l'<b>énergie</b> mais pas de matière.</li>
+<li>Le son est une <b>onde mécanique longitudinale</b> : une succession de <b>compressions</b> et de <b>dilatations</b> de l'air. Il a besoin d'un <b>milieu matériel</b> (il ne se propage pas dans le vide).</li>
+<li>Vitesse du son dans l'air ≈ <b>340 m·s<sup>−1</sup></b> (plus rapide dans l'eau et les solides).</li>
+<li>Domaine audible : <b>20 Hz à 20 kHz</b>. En dessous : infrasons ; au-dessus : <b>ultrasons</b>.</li></ul>
+
+<h2>2. Période, fréquence, longueur d'onde</h2>
+<div class="f">f = 1 / T &nbsp;&nbsp;&nbsp; λ = v × T = v / f</div>
+<p>T = période temporelle (s) ; f en Hz ; λ = <b>longueur d'onde</b> = période spatiale (m) ; v = vitesse (m·s<sup>−1</sup>).</p>
+<div class="box"><b>Lire une période sur un chronogramme :</b> mesure la durée de <b>plusieurs</b> motifs puis divise par leur nombre (plus précis). Ex : 4 motifs en 9,00 ms ⇒ T = 2,25 ms ⇒ f = 1/0,00225 ≈ 444 Hz.</div>
+
+<h2>3. Son pur, son complexe, spectre</h2>
+<ul><li><b>Son pur</b> : signal <b>sinusoïdal</b> ; son spectre ne montre <b>qu'un seul pic</b> (diapason).</li>
+<li><b>Son complexe</b> : signal périodique non sinusoïdal (instrument, voix). Son spectre montre le <b>fondamental</b> f<sub>1</sub> (= fréquence du signal) et des <b>harmoniques</b> :</li></ul>
+<div class="f">f<sub>n</sub> = n × f<sub>1</sub> &nbsp;&nbsp;(n entier ≥ 2)</div>
+<p>Le <b>spectre</b> (ou analyse fréquentielle) représente l'amplitude en fonction de la fréquence.</p>
+
+<h2>4. Hauteur et timbre</h2>
+<ul><li><b>Hauteur</b> : son grave ou aigu ; c'est la <b>fréquence du fondamental</b>. Plus f<sub>1</sub> est grande, plus le son est aigu.</li>
+<li><b>Timbre</b> : ce qui distingue deux instruments jouant la même note ; il dépend du <b>nombre d'harmoniques et de leurs amplitudes</b>.</li></ul>
+
+<h2>4 bis. Gamme, octave et identification d'une note</h2>
+<ul><li>Référence : le diapason donne le <b>La<sub>3</sub> = 440 Hz</b>.</li>
+<li>Une <b>octave</b> sépare deux sons dont la fréquence fondamentale de l'un est le <b>double</b> de l'autre (La<sub>2</sub> = 220 Hz, La<sub>3</sub> = 440 Hz, La<sub>4</sub> = 880 Hz).</li></ul>
+<div class="tw"><div class="tw"><table class="t"><tr><th>Note (octave 3)</th><td>Do</td><td>Ré</td><td>Mi</td><td>Fa</td><td>Sol</td><td>La</td><td>Si</td></tr>
+<tr><th>f (Hz)</th><td>262</td><td>294</td><td>330</td><td>349</td><td>392</td><td>440</td><td>494</td></tr></table></div></div>
+<div class="box"><b>Méthode « analyse spectrale » (activité Audacity) :</b> ① sur le spectre, je relève le <b>premier pic</b> = fondamental f<sub>1</sub> ⇒ c'est la <b>note</b> (hauteur), je la cherche dans la gamme ; ② je compte les pics : un seul ⇒ son pur (<b>diapason</b>) ; plusieurs ⇒ son complexe (<b>instrument</b>) ; ③ deux instruments sur la même note ont le même f<sub>1</sub> mais des harmoniques d'amplitudes différentes (<b>timbre</b>).</div>
+<h2>5. Intensité et niveau sonore</h2>
+<div class="tw"><table class="t">
+<tr><th>Grandeur</th><th>Formule</th><th>Unité</th></tr>
+<tr><td>Intensité sonore I</td><td>I = P / S (puissance reçue par unité de surface)</td><td>W·m<sup>−2</sup></td></tr>
+<tr><td>Niveau sonore L</td><td>L = 10 × log(I / I<sub>0</sub>)</td><td>dB (décibel)</td></tr>
+<tr><td>Retrouver I à partir de L</td><td>I = I<sub>0</sub> × 10<sup>L/10</sup></td><td>I<sub>0</sub> = 10<sup>−12</sup> W·m<sup>−2</sup> (seuil d'audibilité)</td></tr>
+</table></div>
+<ul><li>Il se mesure avec un <b>sonomètre</b>.</li>
+<li>Les <b>intensités</b> s'additionnent, les <b>niveaux</b> ne s'additionnent pas : 2 sources identiques ⇒ <b>+3 dB</b> ; 10 sources identiques ⇒ <b>+10 dB</b>.</li>
+<li>Repères : 0 dB seuil d'audibilité · 85 dB seuil de risque · 90 dB seuil de danger · 120 dB seuil de douleur.</li></ul>
+
+<h2>6. Une onde sonore rencontre une paroi</h2>
+<p>L'énergie <b>incidente</b> se partage en énergie <b>réfléchie</b>, <b>absorbée</b> (par la paroi) et <b>transmise</b> (de l'autre côté) :</p>
+<div class="f">I<sub>i</sub> = I<sub>r</sub> + I<sub>a</sub> + I<sub>t</sub> &nbsp;&nbsp;⇔&nbsp;&nbsp; r + a + t = 1</div>
+<p>avec r = I<sub>r</sub>/I<sub>i</sub> (réflexion), a = I<sub>a</sub>/I<sub>i</sub> (absorption), t = I<sub>t</sub>/I<sub>i</sub> (transmission).</p>
+<p><b>Indice d'affaiblissement acoustique</b> d'une cloison : <b>R = L<sub>émis</sub> − L<sub>transmis</sub></b> (en dB). Pour isoler, on choisit une cloison dont R est <b>au moins égal</b> à l'affaiblissement nécessaire.</p>
+
+<h2>À savoir refaire</h2>
+<ul class="check"><li>Lire T et f sur un chronogramme ; calculer λ.</li><li>Dire si un son est pur ou complexe à partir du signal ou du spectre ; trouver le fondamental et les harmoniques.</li><li>Définir hauteur et timbre.</li><li>Passer de L à I et de I à L (touche log de la calculatrice).</li><li>Calculer le niveau de plusieurs sources (+3 dB, +10 dB).</li><li>Compléter le schéma incidente / réfléchie / absorbée / transmise ; calculer R et choisir une cloison.</li></ul>
+
+<div class="next"><a class="btn" href="#exos-6">Passer aux exercices →</a></div></section>
+<section class="view doc" id="exos-6" style="--c:#0891B2">
+<a class="back" href="#planning">← Planning</a><p class="kick">Exercices · chapitre 6</p><h1>Ondes sonores et ultrasonores</h1>
+<p class="hint">Fais tout au brouillon <b>avant</b> d'ouvrir le corrigé.</p>
+<h3>Exercice 1 — Diapason et longueur d'onde</h3>
+<p>Sur le chronogramme d'un diapason, on mesure 5 périodes en 11,4 ms. v<sub>son</sub> = 340 m·s<sup>−1</sup>.</p>
+<ol><li>Calculer la période puis la fréquence du son.</li><li>Ce son est-il audible ? pur ou complexe (le signal est sinusoïdal) ?</li><li>Calculer sa longueur d'onde dans l'air.</li><li>Un détecteur de recul émet des ultrasons de 40 kHz. Calculer leur longueur d'onde.</li></ol>
+
+<h3>Exercice 2 — Spectre d'une guitare</h3>
+<p>Le spectre d'une note de guitare présente des pics à 220 Hz, 440 Hz, 660 Hz et 880 Hz.</p>
+<ol><li>Comment s'appelle ce type de graphique ?</li><li>Le son est-il pur ou complexe ? Justifier.</li><li>Donner la fréquence du fondamental et le rang de chaque harmonique.</li><li>Une flûte joue la même note : qu'est-ce qui sera identique, qu'est-ce qui sera différent ?</li></ol>
+
+<h3>Exercice 3 — Niveau sonore et intensité</h3>
+<ol><li>Un sonomètre indique L = 85 dB près d'une machine. Calculer l'intensité sonore I.</li><li>Une enceinte produit une intensité I = 1,0 × 10<sup>−2</sup> W·m<sup>−2</sup>. Calculer le niveau sonore. Est-ce dangereux ?</li><li>Un moteur produit 80 dB. Calculer le niveau sonore de 2 moteurs identiques, puis de 10 moteurs.</li></ol>
+
+<h3>Exercice 4 — Isoler une chambre</h3>
+<p>Dans un atelier, le niveau sonore près de la cloison est de 82 dB. Dans la chambre voisine, il ne doit pas dépasser 30 dB.</p>
+<div class="tw"><table class="t"><tr><th>Cloison</th><th>Composition</th><th>Épaisseur</th><th>R (dB)</th></tr>
+<tr><td>A</td><td>Béton cellulaire</td><td>15 cm</td><td>40</td></tr>
+<tr><td>B</td><td>2 BA13 – laine minérale – 2 BA13</td><td>12 cm</td><td>50</td></tr>
+<tr><td>C</td><td>2 BA13 – laine minérale – 2 BA13</td><td>18 cm</td><td>64</td></tr></table></div>
+<ol><li>Quel appareil mesure un niveau sonore ?</li><li>Calculer l'indice d'affaiblissement R nécessaire.</li><li>Choisir la cloison. Justifier.</li><li>Une onde de 70 dB arrive sur un mur avec r = 0,60 et t = 0,010. Calculer l'intensité incidente, l'intensité transmise, le niveau transmis et le coefficient d'absorption a.</li></ol>
+
+<h3>Exercice 5 — Reconnaître une note et un instrument (comme l'activité 7)</h3>
+<p>On analyse trois sons avec Audacity. Spectre du son A : un seul pic à 440 Hz. Son B : pics à 330, 660, 990 et 1 320 Hz. Son C : pics à 330, 660 et 990 Hz avec des amplitudes très différentes de celles de B.</p>
+<ol><li>Quelle note jouent A, B et C ? (utiliser la gamme de la fiche)</li><li>Lequel est produit par un diapason ? Justifier.</li><li>B et C sont joués par un piano et un violon : qu'ont-ils en commun, qu'est-ce qui les distingue ?</li><li>Quelle est la fréquence du Mi une octave au-dessus (Mi<sub>4</sub>) ?</li></ol>
+<details class="corr"><summary>Voir le corrigé</summary>
+<h3>Corrigé exercice 1</h3>
+<ol><li>T = 11,4 / 5 = <b>2,28 ms</b> ; f = 1 / 0,00228 ≈ <b>439 Hz</b>.</li>
+<li>Audible (entre 20 Hz et 20 kHz) ; signal sinusoïdal ⇒ <b>son pur</b>.</li>
+<li>λ = v / f = 340 / 439 ≈ <b>0,775 m</b>.</li>
+<li>λ = 340 / 40 000 = <b>8,5 × 10<sup>−3</sup> m = 8,5 mm</b>.</li></ol>
+
+<h3>Corrigé exercice 2</h3>
+<ol><li>Un <b>spectre</b> (analyse fréquentielle).</li>
+<li><b>Complexe</b> : plusieurs pics (fondamental + harmoniques).</li>
+<li>f<sub>1</sub> = <b>220 Hz</b> ; 440 = 2×220 (rang 2), 660 = 3×220 (rang 3), 880 = 4×220 (rang 4).</li>
+<li>Même note ⇒ même <b>hauteur</b> (même fondamental 220 Hz) ; <b>timbre</b> différent (harmoniques et amplitudes différentes).</li></ol>
+
+<h3>Corrigé exercice 3</h3>
+<ol><li>I = 10<sup>−12</sup> × 10<sup>85/10</sup> = 10<sup>−3,5</sup> ≈ <b>3,2 × 10<sup>−4</sup> W·m<sup>−2</sup></b>.</li>
+<li>L = 10 × log(10<sup>−2</sup> / 10<sup>−12</sup>) = 10 × 10 = <b>100 dB</b> : au-dessus du seuil de danger (90 dB), <b>dangereux</b>.</li>
+<li>I<sub>1</sub> = 10<sup>−12</sup> × 10<sup>8</sup> = 10<sup>−4</sup> W·m<sup>−2</sup> ; 2 moteurs : 2 × 10<sup>−4</sup> ⇒ L = 10 log(2 × 10<sup>8</sup>) ≈ <b>83 dB</b> ; 10 moteurs : 10<sup>−3</sup> ⇒ <b>90 dB</b>.</li></ol>
+
+<h3>Corrigé exercice 4</h3>
+<ol><li>Un <b>sonomètre</b>.</li>
+<li>R = 82 − 30 = <b>52 dB</b>.</li>
+<li>A (40 dB) et B (50 dB) sont insuffisantes ; seule la <b>cloison C (64 dB ≥ 52 dB)</b> convient.</li>
+<li>I<sub>i</sub> = 10<sup>−12</sup> × 10<sup>7</sup> = <b>10<sup>−5</sup> W·m<sup>−2</sup></b> ; I<sub>t</sub> = t × I<sub>i</sub> = <b>10<sup>−7</sup> W·m<sup>−2</sup></b> ; L<sub>t</sub> = 10 log(10<sup>5</sup>) = <b>50 dB</b> ; a = 1 − r − t = 1 − 0,60 − 0,010 = <b>0,39</b>.</li></ol>
+
+<h3>Corrigé exercice 5</h3>
+<ol><li>A : f<sub>1</sub> = 440 Hz ⇒ <b>La<sub>3</sub></b> ; B et C : f<sub>1</sub> = 330 Hz ⇒ <b>Mi<sub>3</sub></b>.</li>
+<li><b>A</b> : un seul pic ⇒ son pur ⇒ diapason.</li>
+<li>Même fondamental ⇒ même <b>hauteur</b> (même note) ; harmoniques d'amplitudes différentes ⇒ <b>timbre</b> différent.</li>
+<li>Une octave au-dessus : 2 × 330 = <b>660 Hz</b>.</li></ol></details>
+<h2>Pour aller plus loin</h2><div class="exts"><a class="btn ext" href="https://www.digischool.fr/lycee/annales/terminale-sti2d/physique-chimie-de-la-specialite-pc-maths" target="_blank" rel="noopener">Annales STI2D corrigées ↗</a></div>
+<div class="next"><a class="btn ghost" href="#fiche-6">← Revoir la fiche</a></div></section>
+<section class="view doc" id="fiche-7" style="--c:#B45309">
+<a class="back" href="#planning">← Planning</a><p class="kick">Fiche de cours · chapitre 7</p><h1>Transferts thermiques</h1>
+<h2>1. Sens d'un transfert thermique et flux</h2>
+<ul><li>Un transfert thermique se fait <b>toujours du corps le plus chaud vers le plus froid</b>, jusqu'à l'<b>équilibre thermique</b> (mêmes températures).</li>
+<li>Énergie reçue par un corps qui change de température : ΔE = m × c × (θ<sub>f</sub> − θ<sub>i</sub>) (voir chap 3).</li></ul>
+<div class="f">Φ = ΔE / Δt</div>
+<p><b>Flux thermique</b> Φ en watts (W) : énergie transférée par seconde (ΔE en J, Δt en s).</p>
+
+<h2>2. Les trois modes</h2>
+<div class="tw"><div class="tw"><table class="t"><tr><th>Conduction</th><th>Convection</th><th>Rayonnement</th></tr>
+<tr><td>À travers les solides et les parois, <b>sans déplacement de matière</b>, de proche en proche.</td><td>Dans les fluides (liquide, gaz), <b>avec déplacement de matière</b> (radiateur, air chaud qui monte).</td><td>Ondes électromagnétiques (infrarouge, visible) émises par tout corps chaud, <b>possible dans le vide</b>.</td></tr></table></div></div>
+
+<h2>3. Conduction : conductivité et résistance thermique</h2>
+<ul><li><b>Conductivité thermique λ</b> (W·m<sup>−1</sup>·K<sup>−1</sup>) : aptitude d'un matériau à conduire la chaleur. <b>Plus λ est petit, plus le matériau est isolant.</b> Un matériau qui emprisonne de l'air isole bien.</li></ul>
+<div class="tw"><div class="tw"><table class="t"><tr><th>Matériau</th><td>air sec</td><td>laine / polystyrène</td><td>bois</td><td>plâtre (placo)</td><td>verre</td><td>béton</td><td>cuivre</td></tr>
+<tr><th>λ</th><td>0,02</td><td>0,03 à 0,04</td><td>0,15</td><td>0,46</td><td>1,2</td><td>1,7</td><td>390</td></tr></table></div></div>
+<div class="f">R<sub>th</sub> = e / λ &nbsp;&nbsp;&nbsp; Φ = S × (T<sub>1</sub> − T<sub>2</sub>) / R<sub>th</sub> = λ × S × (T<sub>1</sub> − T<sub>2</sub>) / e</div>
+<p>R<sub>th</sub> en m²·K·W<sup>−1</sup> (résistance « par m² ») ; e en <b>mètres</b> ; S en m² ; T<sub>1</sub> − T<sub>2</sub> en K ou en °C (un écart est le même : ΔT(K) = Δθ(°C)).</p>
+<div class="box"><b>Attention, deux conventions dans les sujets :</b> R<sub>th</sub> = e/λ (par m², alors Φ = S·ΔT/R<sub>th</sub>) ou R<sub>th</sub> = e/(λ·S) (globale, en K·W<sup>−1</sup>, alors Φ = ΔT/R<sub>th</sub>). Regarde l'unité donnée !</div>
+<ul><li><b>Paroi composée</b> (couches collées) : <b>R<sub>th,totale</sub> = R<sub>1</sub> + R<sub>2</sub> + R<sub>3</sub> …</b> (ex. brique + isolant + placo).</li>
+<li>Plus l'épaisseur augmente, plus R<sub>th</sub> augmente et plus le flux (les pertes) diminue.</li>
+<li><b>Bilan d'un local</b> : pour garder une température intérieure constante, Φ<sub>chauffage</sub> = Φ<sub>pertes</sub> = somme des flux à travers toutes les parois (on retire la surface des fenêtres et portes de celle du mur).</li></ul>
+
+<h2>4. Rayonnement thermique</h2>
+<div class="f">Loi de Stefan : Φ = σ × S × T<sup>4</sup></div>
+<p>σ = 5,67 × 10<sup>−8</sup> W·m<sup>−2</sup>·K<sup>−4</sup> ; S en m² ; T en <b>kelvins</b> (T = θ + 273). Si T double, Φ est multiplié par 2<sup>4</sup> = <b>16</b>.</p>
+<div class="f">Loi de Wien : λ<sub>max</sub> = B / T</div>
+<p>B = 2,90 × 10<sup>−3</sup> m·K ; λ<sub>max</sub> en mètres = longueur d'onde où l'émission est maximale. <b>Plus un corps est chaud, plus λ<sub>max</sub> est petit</b> (le maximum passe de l'infrarouge vers le visible). Visible : 400 à 800 nm.</p>
+
+<h2>À savoir refaire</h2>
+<ul class="check"><li>Donner le sens du transfert et nommer le mode.</li><li>Calculer Φ = ΔE/Δt.</li><li>Calculer R<sub>th</sub> = e/λ (e en m !) et le flux à travers une paroi.</li><li>Additionner les résistances d'une paroi composée et comparer avec/sans isolant.</li><li>Utiliser Stefan (T en K) et Wien (dire si c'est de l'infrarouge ou du visible).</li></ul>
+
+<div class="next"><a class="btn" href="#exos-7">Passer aux exercices →</a></div></section>
+<section class="view doc" id="exos-7" style="--c:#B45309">
+<a class="back" href="#planning">← Planning</a><p class="kick">Exercices · chapitre 7</p><h1>Transferts thermiques</h1>
+<p class="hint">Fais tout au brouillon <b>avant</b> d'ouvrir le corrigé.</p>
+<h3>Exercice 1 — Questions rapides</h3>
+<ol><li>On pose une cuillère froide dans un thé chaud : dans quel sens se fait le transfert ? Quand s'arrête-t-il ?</li><li>Un radiateur transfère 5,4 MJ en 1 h 30. Calculer son flux thermique.</li><li>Classer du plus isolant au moins isolant : béton, laine de verre, bois, verre.</li></ol>
+
+<h3>Exercice 2 — Isoler un mur (type bac)</h3>
+<p>Un mur en béton (e = 20 cm, λ = 1,7 W·m<sup>−1</sup>·K<sup>−1</sup>) a une surface S = 12 m². Il fait 19 °C dedans et 4 °C dehors.</p>
+<ol><li>Calculer la résistance thermique R<sub>th</sub> = e/λ du mur.</li><li>Calculer le flux thermique perdu à travers le mur.</li><li>On ajoute 10 cm de laine de verre (λ = 0,035). Calculer la nouvelle résistance totale et le nouveau flux.</li><li>Calculer l'énergie économisée en une journée (en kWh).</li></ol>
+
+<h3>Exercice 3 — Double vitrage</h3>
+<p>Une fenêtre de 1,5 m² est en double vitrage : verre 4 mm (λ = 1,2) + air 16 mm (λ = 0,02) + verre 4 mm. Écart de température : 15 °C.</p>
+<ol><li>Calculer la résistance thermique de chaque couche puis la résistance totale.</li><li>Calculer le flux thermique à travers la fenêtre.</li><li>Quelle couche isole le plus ? Pourquoi ?</li></ol>
+
+<h3>Exercice 4 — Stefan et Wien</h3>
+<ol><li>Un radiateur de surface S = 1,2 m² est à 60 °C. Calculer la puissance qu'il rayonne.</li><li>Que deviendrait cette puissance si sa température absolue doublait ?</li><li>Calculer λ<sub>max</sub> pour le Soleil (T = 5 800 K). Dans quel domaine est-ce ?</li><li>Calculer λ<sub>max</sub> pour le corps humain (37 °C). Pourquoi utilise-t-on une caméra infrarouge pour voir les pertes de chaleur d'une maison ?</li></ol>
+
+<details class="corr"><summary>Voir le corrigé</summary>
+<h3>Corrigé exercice 1</h3>
+<ol><li>Du <b>thé (chaud) vers la cuillère (froide)</b> ; il s'arrête à l'<b>équilibre thermique</b> (même température).</li>
+<li>Δt = 1,5 × 3 600 = 5 400 s ; Φ = 5,4 × 10<sup>6</sup> / 5 400 = <b>1 000 W</b>.</li>
+<li>Laine de verre (0,035) &lt; bois (0,15) &lt; verre (1,2) &lt; béton (1,7) : la <b>laine de verre</b> est la plus isolante.</li></ol>
+
+<h3>Corrigé exercice 2</h3>
+<ol><li>R<sub>th</sub> = 0,20 / 1,7 ≈ <b>0,118 m²·K·W<sup>−1</sup></b>.</li>
+<li>Φ = 12 × (19 − 4) / 0,118 ≈ <b>1,53 × 10<sup>3</sup> W</b>.</li>
+<li>R<sub>laine</sub> = 0,10 / 0,035 ≈ 2,86 ; R<sub>totale</sub> = 0,118 + 2,86 ≈ <b>2,98 m²·K·W<sup>−1</sup></b> ; Φ = 12 × 15 / 2,98 ≈ <b>60 W</b>.</li>
+<li>Gain de puissance ≈ 1 530 − 60 = 1 470 W ; sur 24 h : 1,47 kW × 24 h ≈ <b>35 kWh</b> économisés.</li></ol>
+
+<h3>Corrigé exercice 3</h3>
+<ol><li>R<sub>verre</sub> = 0,004 / 1,2 ≈ 0,0033 (×2 = 0,0067) ; R<sub>air</sub> = 0,016 / 0,02 = 0,80 ; R<sub>totale</sub> ≈ <b>0,807 m²·K·W<sup>−1</sup></b>.</li>
+<li>Φ = 1,5 × 15 / 0,807 ≈ <b>28 W</b>.</li>
+<li>La <b>lame d'air</b> : sa conductivité est très faible (0,02), elle fait presque toute la résistance.</li></ol>
+
+<h3>Corrigé exercice 4</h3>
+<ol><li>T = 60 + 273 = 333 K ; Φ = 5,67 × 10<sup>−8</sup> × 1,2 × 333<sup>4</sup> ≈ <b>8,4 × 10<sup>2</sup> W</b>.</li>
+<li>T × 2 ⇒ Φ × 2<sup>4</sup> = <b>× 16</b> (environ 13 kW).</li>
+<li>λ<sub>max</sub> = 2,90 × 10<sup>−3</sup> / 5 800 = <b>5,0 × 10<sup>−7</sup> m = 500 nm</b> : <b>visible</b>.</li>
+<li>T = 310 K ; λ<sub>max</sub> = 2,90 × 10<sup>−3</sup> / 310 ≈ <b>9,4 × 10<sup>−6</sup> m</b> : <b>infrarouge</b>. Les objets à température ambiante rayonnent dans l'infrarouge, invisible à l'œil : seule une caméra infrarouge (thermique) le voit.</li></ol>
+</details>
+<h2>Pour aller plus loin</h2><div class="exts"><a class="btn ext" href="https://www.vecteurbac.fr/wp-content/uploads/2023/04/Correction-Exercice-1-Securite-dun-four-a-pyrolyse.pdf" target="_blank" rel="noopener">Corrigé de bac : four à pyrolyse ↗</a></div>
+<div class="next"><a class="btn ghost" href="#fiche-7">← Revoir la fiche</a></div></section>
+<section class="view doc" id="formulaire" style="--c:#0f766e">
+<a class="back" href="#planning">← Planning</a><p class="kick">À relire avant chaque contrôle</p><h1>Formulaire des chapitres 1 à 7</h1>
+
+<div class="tw"><table class="t small">
+<tr><th style="width:22%">Chapitre</th><th>Formules et réflexes</th></tr>
+<tr><td><b>1. Énergie, puissance, rendement</b></td><td>E = P × Δt &nbsp;|&nbsp; 1 Wh = 3 600 J &nbsp;|&nbsp; 1 kWh = 3,6 × 10<sup>6</sup> J &nbsp;|&nbsp; P = U × I &nbsp;|&nbsp; P<sub>J</sub> = R·I² &nbsp;|&nbsp; η = P<sub>u</sub>/P<sub>a</sub> &nbsp;|&nbsp; P<sub>pertes</sub> = P<sub>a</sub> − P<sub>u</sub> &nbsp;|&nbsp; η<sub>global</sub> = η<sub>1</sub>×η<sub>2</sub>×…</td></tr>
+<tr><td><b>2. Combustions</b></td><td>C<sub>x</sub>H<sub>y</sub> + O<sub>2</sub> → CO<sub>2</sub> + H<sub>2</sub>O (équilibrer C, puis H, puis O) &nbsp;|&nbsp; n = m/M &nbsp;|&nbsp; m = ρ × V &nbsp;|&nbsp; Q = m × PC &nbsp;|&nbsp; incomplète ⇒ CO toxique + suies</td></tr>
+<tr><td><b>3. Énergie thermique</b></td><td>T(K) = θ(°C) + 273 &nbsp;|&nbsp; Q = m·c·Δθ (c<sub>eau</sub> = 4 180 J·kg<sup>−1</sup>·°C<sup>−1</sup>, 1 L d'eau = 1 kg) &nbsp;|&nbsp; Q = m·L &nbsp;|&nbsp; P = Q/Δt &nbsp;|&nbsp; Φ = Δθ/R<sub>th</sub>, R<sub>th</sub> = e/(λS) &nbsp;|&nbsp; conduction / convection / rayonnement</td></tr>
+<tr><td><b>4. Oxydoréduction, piles</b></td><td>Ox + n e<sup>−</sup> = Red &nbsp;|&nbsp; oxydation = perte d'e<sup>−</sup> (pôle −) ; réduction = gain (pôle +) &nbsp;|&nbsp; milieu acide : élément, O (H<sub>2</sub>O), H (H<sup>+</sup>), charges (e<sup>−</sup>) &nbsp;|&nbsp; Q = I × Δt &nbsp;|&nbsp; Q = n(e<sup>−</sup>) × F, F = 96 500 C·mol<sup>−1</sup> &nbsp;|&nbsp; 1 Ah = 3 600 C &nbsp;|&nbsp; W = Q × U</td></tr>
+<tr><td><b>5. Grandeurs périodiques</b></td><td>f = 1/T &nbsp;|&nbsp; ω = 2πf &nbsp;|&nbsp; T = nb div × base de temps &nbsp;|&nbsp; ⟨u⟩ = aire/T (alternatif ⇒ 0) &nbsp;|&nbsp; sinus : U = U<sub>max</sub>/√2 &nbsp;|&nbsp; DC → moyenne, AC → efficace &nbsp;|&nbsp; voltmètre en dérivation, ampèremètre en série</td></tr>
+<tr><td><b>6. Ondes sonores</b></td><td>f = 1/T &nbsp;|&nbsp; λ = v/f (v<sub>air</sub> ≈ 340 m·s<sup>−1</sup>) &nbsp;|&nbsp; audible 20 Hz – 20 kHz &nbsp;|&nbsp; f<sub>n</sub> = n·f<sub>1</sub> &nbsp;|&nbsp; hauteur = f<sub>1</sub>, timbre = harmoniques &nbsp;|&nbsp; I = P/S &nbsp;|&nbsp; L = 10 log(I/I<sub>0</sub>), I = I<sub>0</sub>·10<sup>L/10</sup>, I<sub>0</sub> = 10<sup>−12</sup> W·m<sup>−2</sup> &nbsp;|&nbsp; 2 sources +3 dB, 10 sources +10 dB &nbsp;|&nbsp; r + a + t = 1 &nbsp;|&nbsp; R = L<sub>émis</sub> − L<sub>transmis</sub></td></tr>
+<tr><td><b>7. Transferts thermiques</b></td><td>chaud → froid jusqu'à l'équilibre &nbsp;|&nbsp; Φ = ΔE/Δt (W) &nbsp;|&nbsp; R<sub>th</sub> = e/λ (e en m) &nbsp;|&nbsp; Φ = S·(T<sub>1</sub>−T<sub>2</sub>)/R<sub>th</sub> &nbsp;|&nbsp; R<sub>tot</sub> = R<sub>1</sub>+R<sub>2</sub>+… &nbsp;|&nbsp; Stefan Φ = σ·S·T<sup>4</sup>, σ = 5,67×10<sup>−8</sup> &nbsp;|&nbsp; Wien λ<sub>max</sub> = B/T, B = 2,90×10<sup>−3</sup> m·K (T en K)</td></tr>
+</table></div>
+<h2>Méthode pour chaque question de bac</h2>
+<ol>
+<li>Je relève les <b>données utiles</b> (et je les convertis en unités SI : kg, s, J, m).</li>
+<li>J'écris la <b>formule littérale</b> avant de mettre les nombres.</li>
+<li>Je calcule et je donne le résultat avec son <b>unité</b> et 2 ou 3 chiffres significatifs.</li>
+<li>Je vérifie que le résultat est <b>cohérent</b> (un rendement &lt; 1, une température plausible…).</li>
+<li>Je fais une <b>phrase de conclusion</b> qui répond à la question posée.</li>
+</ol>
+</section>
+<section class="view doc" id="bac-blanc" style="--c:#c8371e">
+<a class="back" href="#planning">← Planning</a><p class="kick">Sujet d'entraînement · 2 h</p><h1>Bac blanc d'entraînement</h1>
+<p class="tip">Durée conseillée : <b>2 h</b>, calculatrice autorisée, sans le cours. Fais-le en conditions réelles puis corrige-toi avec le corrigé (fichier séparé).</p>
+
+<h3>Exercice 1 — Le chauffe-eau d'un appartement (Chap 1, 3, 5) — 7 points</h3>
+<p>Un ballon électrique de 200 L chauffe l'eau de 15 °C à 60 °C. Sa résistance est alimentée par le secteur 230 V – 50 Hz et a une puissance de 2 400 W. Le rendement du ballon est de 92 %. c<sub>eau</sub> = 4 180 J·kg<sup>−1</sup>·°C<sup>−1</sup>.</p>
+<ol>
+<li>Donner la valeur efficace et la fréquence de la tension du secteur. Calculer sa valeur maximale et sa période.</li>
+<li>Quelle position du multimètre faut-il choisir pour mesurer la tension du secteur ? Comment brancher l'appareil ?</li>
+<li>Calculer l'énergie thermique reçue par l'eau, en J puis en kWh.</li>
+<li>Calculer l'énergie électrique consommée par le ballon.</li>
+<li>Calculer la durée de chauffe en heures.</li>
+<li>Calculer l'intensité efficace du courant dans la résistance.</li>
+<li>Représenter la chaîne énergétique du ballon en indiquant les pertes.</li>
+</ol>
+
+<h3>Exercice 2 — Une chaudière au propane (Chap 2, 1) — 6 points</h3>
+<p>Une chaudière brûle du propane C<sub>3</sub>H<sub>8</sub>. Elle consomme 1,5 kg de propane par jour. Pouvoir calorifique : PC = 46 MJ·kg<sup>−1</sup>. Rendement de la chaudière : 85 %. M(C) = 12 ; M(H) = 1 ; M(O) = 16 g·mol<sup>−1</sup>.</p>
+<ol>
+<li>Citer les trois conditions nécessaires à une combustion.</li>
+<li>Écrire l'équation de la combustion complète du propane.</li>
+<li>Calculer la quantité de matière de propane brûlée par jour.</li>
+<li>En déduire la masse de CO<sub>2</sub> rejetée par jour.</li>
+<li>Calculer l'énergie libérée par jour, puis l'énergie utile transmise au chauffage (en kWh).</li>
+<li>Pourquoi la chaudière doit-elle être équipée d'un détecteur de monoxyde de carbone ?</li>
+</ol>
+
+<h3>Exercice 3 — Batterie et protection d'un ponton (Chap 4) — 7 points</h3>
+<p><b>Partie A — Pile.</b> On réalise une pile avec une lame de zinc dans une solution de Zn<sup>2+</sup> et une lame de cuivre dans une solution de Cu<sup>2+</sup>, reliées par un pont salin. Le zinc est plus réducteur que le cuivre.</p>
+<ol>
+<li>Indiquer le pôle − et le pôle + ; écrire la réaction à chaque électrode en précisant oxydation ou réduction.</li>
+<li>Écrire l'équation de fonctionnement de la pile.</li>
+<li>Indiquer le sens de circulation des électrons et du courant dans le circuit extérieur.</li>
+<li>La pile contient 0,050 mol d'ions Cu<sup>2+</sup> (réactif limitant). Calculer la quantité d'électricité qu'elle peut débiter (F = 96 500 C·mol<sup>−1</sup>).</li>
+<li>Elle débite un courant de 0,20 A. Calculer sa durée de fonctionnement en heures.</li>
+</ol>
+<p><b>Partie B — Protection.</b> Les piliers en acier d'un ponton sont reliés à des blocs de zinc.</p>
+<ol start="6">
+<li>Comment s'appelle ce procédé ? Expliquer en une ou deux phrases pourquoi l'acier est protégé.</li>
+<li>Écrire la demi-équation d'oxydation du zinc.</li>
+</ol>
+
+<details class="corr"><summary>Voir le corrigé (après les 2 h !)</summary>
+<h3>Exercice 1</h3>
+<ol>
+<li>U = <b>230 V</b>, f = <b>50 Hz</b> ; U<sub>max</sub> = 230 × √2 ≈ <b>325 V</b> ; T = 1/50 = <b>0,020 s = 20 ms</b>.</li>
+<li>Multimètre (TRMS) en position <b>AC</b>, branché en <b>dérivation</b>.</li>
+<li>m = 200 kg ; Q = 200 × 4 180 × (60 − 15) = <b>3,76 × 10<sup>7</sup> J</b> ; 3,76 × 10<sup>7</sup> / 3,6 × 10<sup>6</sup> ≈ <b>10,5 kWh</b>.</li>
+<li>E<sub>élec</sub> = Q / η = 3,76 × 10<sup>7</sup> / 0,92 ≈ <b>4,09 × 10<sup>7</sup> J</b> (≈ 11,4 kWh).</li>
+<li>Δt = E / P = 4,09 × 10<sup>7</sup> / 2 400 ≈ 17 000 s ≈ <b>4,7 h</b> (≈ 4 h 44 min).</li>
+<li>I = P / U = 2 400 / 230 ≈ <b>10,4 A</b>.</li>
+<li>Réseau électrique →(énergie électrique)→ <b>Résistance</b> →(énergie thermique utile)→ Eau ; pertes thermiques vers l'extérieur du ballon.</li>
+</ol>
+<h3>Exercice 2</h3>
+<ol>
+<li>Combustible, comburant (O<sub>2</sub>), énergie d'activation.</li>
+<li><b>C<sub>3</sub>H<sub>8</sub> + 5 O<sub>2</sub> → 3 CO<sub>2</sub> + 4 H<sub>2</sub>O</b>.</li>
+<li>M = 3 × 12 + 8 × 1 = 44 g·mol<sup>−1</sup> ; n = 1 500 / 44 ≈ <b>34,1 mol</b>.</li>
+<li>n(CO<sub>2</sub>) = 3 × 34,1 = 102 mol ; m = 102 × 44 ≈ <b>4,5 kg</b>.</li>
+<li>Q = 1,5 × 46 = <b>69 MJ</b> ; E<sub>utile</sub> = 0,85 × 69 ≈ 58,7 MJ ≈ <b>16,3 kWh</b>.</li>
+<li>Si l'apport d'air est insuffisant, la combustion devient incomplète et produit du <b>CO</b>, gaz toxique, incolore et inodore : seul un détecteur peut le signaler.</li>
+</ol>
+<h3>Exercice 3</h3>
+<ol>
+<li>Pôle − : zinc, <b>oxydation</b> Zn → Zn<sup>2+</sup> + 2e<sup>−</sup> ; pôle + : cuivre, <b>réduction</b> Cu<sup>2+</sup> + 2e<sup>−</sup> → Cu.</li>
+<li><b>Zn + Cu<sup>2+</sup> → Zn<sup>2+</sup> + Cu</b>.</li>
+<li>Électrons : du zinc vers le cuivre ; courant : du cuivre vers le zinc.</li>
+<li>n(e<sup>−</sup>) = 2 × 0,050 = 0,10 mol ; Q = 0,10 × 96 500 = <b>9 650 C</b>.</li>
+<li>Δt = 9 650 / 0,20 = 48 250 s ≈ <b>13,4 h</b>.</li>
+<li><b>Protection cathodique par anode sacrificielle</b> : le zinc, plus réducteur que le fer, s'oxyde à la place de l'acier, qui ne rouille donc pas.</li>
+<li>Zn → Zn<sup>2+</sup> + 2e<sup>−</sup>.</li>
+</ol>
+<p class="tip"><b>Barème indicatif :</b> Ex1 /7 · Ex2 /6 · Ex3 /7. Note chaque erreur dans la colonne « Mes remarques » du planning pour la retravailler.</p>
+</details>
+<h2>D'autres sujets officiels</h2><div class="exts"><a class="btn ext" href="https://eduscol.education.fr/media/4000/download" target="_blank" rel="noopener">Sujet zéro du bac STI2D ↗</a><a class="btn ext" href="https://eduscol.education.fr/media/4744/download" target="_blank" rel="noopener">Corrigé du sujet zéro ↗</a><a class="btn ext" href="https://www.digischool.fr/lycee/annales/terminale-sti2d/physique-chimie-de-la-specialite-pc-maths" target="_blank" rel="noopener">Annales STI2D corrigées ↗</a></div></section>
+</main>
+
+<style>
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom,0px);z-index:10}
+.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 10px;text-decoration:none;color:var(--mute);font-size:12px;font-weight:600;min-height:58px}
+.tabs svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs a.on{color:var(--blue)}
+</style>
+<nav class="tabs" aria-label="Navigation">
+ <a href="#planning" data-tab="planning"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Planning</a>
+ <a href="#fiches" data-tab="fiches"><svg viewBox="0 0 24 24"><path d="M4 4h11l5 5v11H4z"/><path d="M15 4v5h5M8 13h8M8 17h6"/></svg>Fiches</a>
+ <a href="#formulaire" data-tab="formulaire"><svg viewBox="0 0 24 24"><path d="M17 4H7l6 8-6 8h10"/></svg>Formules</a>
+ <a href="#bac-blanc" data-tab="bac-blanc"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M7 11v5c3 2 7 2 10 0v-5"/></svg>Bac blanc</a>
+</nav>
+
+<script>
+{
+const KEY = "pc-sti2d-done-v1";
+let done = {};
+try { done = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { done = {}; }
+const boxes = [...document.querySelectorAll(".ck")];
+const upd = () => {
+  const n = boxes.filter(b => b.checked).length;
+  document.getElementById("bar").style.width = (100 * n / boxes.length) + "%";
+  document.getElementById("pct").textContent = n + " / " + boxes.length + " séances";
+};
+boxes.forEach(b => {
+  b.checked = !!done[b.dataset.id];
+  b.addEventListener("change", () => {
+    if (b.checked) done[b.dataset.id] = Date.now(); else delete done[b.dataset.id];
+    try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {}
+    upd();
+  });
+});
+upd();
+const now = new Date(); const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+const iso = today.getFullYear() + "-" + String(today.getMonth()+1).padStart(2,"0") + "-" + String(today.getDate()).padStart(2,"0");
+const td = document.querySelector('.day[data-d="' + iso + '"]');
+if (td) { td.classList.add("today"); td.querySelector(".dd span").textContent = "auj."; }
+const cd = (id, y, m, d) => {
+  const diff = Math.round((new Date(y, m-1, d) - today) / 86400000);
+  document.getElementById(id).textContent = diff > 0 ? "J-" + diff : diff === 0 ? "Auj." : "Passé";
+};
+cd("cC", 2026, 12, 8); cd("cB", 2026, 12, 17);
+const tabs = () => {
+  const h = location.hash.slice(1) || "planning";
+  const tab = /^(fiche|exos)-/.test(h) ? "fiches" : (document.getElementById(h) ? h : "planning");
+  document.querySelectorAll(".tabs a").forEach(a => a.classList.toggle("on", a.dataset.tab === tab));
+  if (h !== "planning" && document.getElementById(h)) window.scrollTo(0, 0);
+};
+window.addEventListener("hashchange", tabs); tabs();
+}
+</script>
+</body>
+</html>
